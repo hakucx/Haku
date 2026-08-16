@@ -1,0 +1,6 @@
+fastapi==0.115.6
+uvicorn[standard]==0.34.0
+aiosmtpd==1.4.6
+cryptography==44.0.0
+dkimpy==1.1.8
+dnspython==2.7.0

@@ -1,0 +1,1903 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>haku.cx</title>
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<meta name="theme-color" content="#c81414">
+
+<style>
+  :root{
+    --ink:#141414; --sub:#5b5b5b; --hint:#9b9b9b;
+    --line:#bcbcbc; --line-strong:#141414; --bg:#ffffff;
+    --mono:Verdana,Geneva,"DejaVu Sans",Tahoma,sans-serif;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  html,body{height:100%}
+  html{overflow-x:hidden}
+  body{max-width:100%;overflow-x:hidden}
+  body{color:var(--ink);font-family:var(--mono);font-weight:400;-webkit-font-smoothing:antialiased;font-feature-settings:"liga" 0;background:var(--bg)}
+
+  .stage{position:relative;display:flex;min-height:100vh;background:var(--bg) url("art.png") no-repeat;background-size:auto 96%;background-position:right bottom}
+  .side{flex:0 0 clamp(360px,42vw,560px);padding:0 max(56px,6vw);display:flex;flex-direction:column;justify-content:center}
+
+  .view{display:none;width:100%}
+  .view.on{display:block}
+  h1{font-weight:400;font-size:2.5rem;letter-spacing:.34em;margin-bottom:56px;text-indent:.34em}
+  h1.small{font-size:1.7rem;letter-spacing:.2em;text-indent:.2em;margin-bottom:40px;white-space:nowrap}
+
+  .field{margin-bottom:30px}
+  label{display:block;font-weight:600;font-size:.82rem;letter-spacing:.16em;margin-bottom:12px}
+  input{width:100%;font-family:var(--mono);font-size:.9rem;letter-spacing:.1em;color:var(--ink);background:transparent;border:1px solid var(--line);border-radius:0;padding:14px 16px;outline:none;transition:border-color .12s ease}
+  input::placeholder{color:var(--hint);letter-spacing:.1em}
+  input:focus{border-color:var(--line-strong)}
+  .addr{font-size:.78rem;letter-spacing:.1em;color:var(--hint);margin-top:10px;min-height:0}
+  .addr b{color:var(--ink);font-weight:500}
+
+  .action{width:100%;font-family:var(--mono);font-weight:500;font-size:.9rem;letter-spacing:.24em;text-indent:.24em;color:var(--ink);background:transparent;border:1px solid var(--line-strong);border-radius:0;padding:15px 16px;margin-top:6px;cursor:pointer;transition:background-color .14s ease,color .14s ease}
+  .action:hover{background:var(--ink);color:#fff}
+  .action:active{transform:translateY(1px)}
+  .action[disabled]{opacity:.45;cursor:default}
+  .action[disabled]:hover{background:transparent;color:var(--ink)}
+  .action.compact{width:auto;padding:13px 26px;margin-top:0}
+
+  .links{margin-top:44px;display:flex;flex-direction:column;gap:16px;align-items:flex-start}
+  .link{font-family:var(--mono);font-size:.82rem;letter-spacing:.14em;color:var(--ink);background:none;border:none;padding:0;cursor:pointer;text-decoration:none}
+  .link:hover{text-decoration:underline;text-underline-offset:4px}
+  .msg{font-size:.78rem;letter-spacing:.08em;color:var(--sub);margin-top:22px;min-height:1.1em;line-height:1.5}
+  .msg.err{color:#9c2323}
+
+  .cue{position:absolute;left:max(56px,6vw);bottom:40px;font-size:.72rem;letter-spacing:.22em;color:var(--sub);text-decoration:none;border-bottom:1px solid transparent;padding-bottom:2px}
+  .cue:hover{border-bottom-color:var(--sub)}
+  .cue .arrow{display:inline-block;margin-left:.5em}
+
+  .info{background:var(--bg);border-top:1px solid var(--line-strong);padding:16vh max(56px,6vw)}
+  .reading{max-width:none}
+  .reading>p{font-size:1.08rem;line-height:2.05;letter-spacing:.03em;color:#232323;max-width:none;margin-bottom:26px}
+  .reading>p:last-child{margin-bottom:0}
+  .sitehead{
+    position:absolute;top:0;left:0;right:0;z-index:5;
+    display:flex;justify-content:center;
+    padding:46px 6vw 0;
+    pointer-events:none;
+  }
+  .sh-name{font-size:2.2rem;font-weight:500;letter-spacing:.34em;text-indent:.34em;color:var(--ink)}
+
+  .sep{border:none;border-top:1px solid var(--line-strong);margin:12vh calc(-1 * max(56px,6vw)) 0}
+  .sep.foot{margin-top:9vh}
+
+  .copyright{font-size:1.44rem;letter-spacing:-.035em;color:var(--ink);margin:0 0 0 10px;white-space:nowrap}
+
+  .logo-link{display:inline-flex;align-items:center;text-decoration:none}
+  .logo-link:hover{opacity:.7}
+  .logo-telegram{height:32px;width:auto;display:block}
+
+  .plan-desc{font-size:.98rem;line-height:2;letter-spacing:.03em;color:#2b2b2b;margin-top:34px;max-width:none}
+  .logos{display:flex;align-items:center;gap:26px;flex-wrap:nowrap;margin-top:32px;
+    margin-right:calc(-1 * max(56px,6vw) + 8px)}
+  .logos img{display:block;width:auto}
+  .logo-soon{height:27px}
+  .pt-soon{cursor:default}
+  .logo-tor{height:33px}
+  .logo-bitcoin{height:27px}
+  .logo-cryptapi{height:31px}
+  .logo-github{height:29px}
+
+  .pricing{position:relative;margin-top:9vh;padding-right:270px}
+  .price-card{display:flex;background:#fff;border:1px solid var(--line-strong);position:relative;z-index:1}
+  .price-col{flex:1;padding:20px 34px 22px}
+  .price-col + .price-col{border-left:1px solid var(--line-strong)}
+  .pc-name{font-size:.88rem;letter-spacing:.14em;color:var(--sub);margin-bottom:6px}
+  .pc-price{font-size:1.8rem;font-weight:400;letter-spacing:.02em;color:var(--ink);line-height:1.1;margin-bottom:10px}
+  .pc-list{list-style:none}
+  .pc-list li{display:flex;align-items:center;gap:14px;padding:9px 0;border-bottom:1px solid var(--line);font-size:.88rem;letter-spacing:.04em;color:#242424}
+  .pc-list li:last-child{border-bottom:none}
+  .ico{width:20px;height:20px;flex:0 0 20px;color:#333}
+  .pc-char{position:absolute;right:-46px;bottom:-16px;width:360px;height:auto;z-index:3;pointer-events:none;user-select:none}
+
+  .plan-panel{display:none;max-width:640px;margin-bottom:40px}
+  .plan-panel.on{display:block}
+  .plan-usage{border:1px solid var(--line-strong)}
+  .pu-row{display:flex;justify-content:space-between;gap:24px;padding:15px 18px;border-bottom:1px solid var(--line)}
+  .pu-row:last-child{border-bottom:none}
+  .pu-row .k{font-size:.74rem;letter-spacing:.18em;text-transform:uppercase;color:var(--hint)}
+  .pu-row .v{font-size:.86rem;letter-spacing:.04em}
+  #upgrade-box{margin-top:26px}
+  .plan-note{font-size:.8rem;letter-spacing:.06em;color:var(--hint);margin-top:14px;line-height:1.7}
+  .pay{display:none;margin-top:26px;border:1px solid var(--line-strong);padding:24px 20px}
+  .pay.on{display:block}
+  .pay-line{font-size:.86rem;letter-spacing:.04em;margin-bottom:16px}
+  .pay-line b{font-weight:600}
+  .keybox{border:1px solid var(--line-strong);padding:18px;font-size:.95rem;letter-spacing:.1em;word-break:break-all;user-select:all;margin-bottom:0}
+  #pay-qr{width:200px;height:200px;margin:14px 0 4px;image-rendering:pixelated;border:1px solid var(--line-strong)}
+  .crow{display:flex;align-items:center;gap:22px;margin-top:14px}
+  .addr-row{display:flex;align-items:stretch;max-width:420px}
+  .addr-row input{border-right:none}
+  .addr-row .suffix{border:1px solid var(--line);border-left:none;padding:14px 16px;color:var(--hint);font-size:.9rem;white-space:nowrap;letter-spacing:.06em}
+
+  .mailstage{display:none;min-height:100vh;padding:9vh max(56px,6vw);background:var(--bg)}
+  .topbar{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:56px;flex-wrap:wrap;gap:16px}
+  .topbar h1{margin:0;text-indent:0}
+  .who{font-size:.85rem;letter-spacing:.12em;color:var(--sub)}
+  .appnav{display:flex;gap:22px}
+  .compose{display:none;border:1px solid var(--line-strong);padding:26px 22px;margin-bottom:40px}
+  .compose.on{display:block}
+  .compose textarea{width:100%;font-family:var(--mono);font-size:.9rem;letter-spacing:.06em;line-height:1.7;color:var(--ink);background:transparent;border:1px solid var(--line);border-radius:0;padding:14px 16px;outline:none;resize:vertical}
+  .compose textarea:focus{border-color:var(--line-strong)}
+  .mail{border:1px solid var(--line-strong)}
+  .row-m{display:flex;gap:28px;padding:18px 20px;cursor:pointer;border-bottom:1px solid var(--line);transition:background-color .1s ease}
+  .row-m:last-child{border-bottom:none}
+  .row-m:hover{background:#f4f4f4}
+  .row-m .from{color:var(--sub);font-size:.85rem;letter-spacing:.1em;white-space:nowrap;flex:0 0 150px}
+  .row-m .subj{font-size:.9rem;letter-spacing:.08em}
+  .row-m .tag{margin-left:auto;color:var(--hint);font-size:.7rem;letter-spacing:.16em;text-transform:uppercase}
+  .empty{color:var(--hint);font-size:.9rem;letter-spacing:.08em;padding:8px 2px}
+  .reading-m{border:1px solid var(--line-strong);border-top:none;padding:28px 20px;white-space:pre-wrap;line-height:2;font-size:.9rem;letter-spacing:.06em;display:none}
+  .reading-m.on{display:block}
+
+  ::selection{background:var(--ink);color:#fff}
+
+  @media (max-width:820px){
+    .stage{background-size:contain;background-position:top right}
+    .side{flex:1 1 auto;padding:10vh 8vw}
+    .cue{left:8vw}
+    .info,.mailstage{padding-left:8vw;padding-right:8vw}
+    .pricing{padding-right:0}
+    .pc-char{display:none}
+    .price-card{flex-direction:column}
+    .price-col + .price-col{border-left:none;border-top:1px solid var(--line)}
+  }
+  @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+  .mailstage{display:none;height:100vh;padding:0;background:#fff}
+  .mailapp{display:flex;height:100vh;overflow:hidden;color:var(--ink)}
+  .mailapp *{font-variant-numeric:tabular-nums}
+
+  .rail{flex:0 0 224px;display:flex;flex-direction:column;background:#fff;border-right:1px solid var(--ink);padding:24px 16px 16px}
+  .rail-top{padding:0 6px 2px}
+  .rail-brand{font-size:1.1rem;letter-spacing:.02em;font-weight:700;color:var(--ink)}
+  .rail-brand .red{color:var(--red)}
+  .rail-addr{font-size:.72rem;letter-spacing:.02em;color:#1e1e1e;margin-top:7px;word-break:break-all}
+  .rail-compose{margin:22px 0 20px;width:100%;font-family:var(--mono);font-weight:600;font-size:.92rem;letter-spacing:.06em;
+    color:var(--ink);background:#fff;border:1px solid var(--ink);border-radius:0;padding:11px;cursor:pointer;
+    display:flex;align-items:center;justify-content:center;gap:8px;transition:background-color .12s,color .12s,border-color .12s}
+  .rail-compose:hover{background:var(--ink);color:#fff}
+  .rc-plus{font-size:1.05rem;line-height:1;font-weight:400}
+  .rail-nav{display:flex;flex-direction:column;gap:2px}
+  .rail-item{position:relative;display:flex;align-items:center;justify-content:space-between;width:100%;font-family:var(--mono);
+    font-size:.9rem;letter-spacing:.02em;color:var(--ink);background:none;border:none;border-radius:0;
+    padding:10px 12px;cursor:pointer;text-align:left;transition:color .12s,background-color .12s}
+  .rail-item:hover{background:#f2f2f0}
+  .rail-item.active{color:var(--red);font-weight:700;background:#fbeaea;box-shadow:inset 3px 0 0 var(--red)}
+  .ri-count{font-size:.75rem;letter-spacing:.02em;color:#3a3a3a}
+  .rail-item.active .ri-count{color:var(--red)}
+  .ri-count:empty{display:none}
+  .rail-signout{margin-top:auto;width:100%;font-family:var(--mono);font-weight:600;font-size:.85rem;letter-spacing:.06em;
+    color:var(--ink);background:#fff;border:1px solid var(--ink);border-radius:0;
+    padding:10px;cursor:pointer;text-align:center;transition:background-color .12s,color .12s}
+  .rail-signout:hover{background:var(--ink);color:#fff}
+
+  .listpane{flex:0 0 366px;display:flex;flex-direction:column;border-right:1px solid var(--ink);min-width:0;background:#fff}
+  .menu-btn{display:none}
+  .drawer-back{display:none}
+  .pane-menu{display:none}
+  .list-head{padding:22px 20px 16px;border-bottom:1px solid var(--ink)}
+  .list-title{display:flex;align-items:baseline;gap:10px;margin-bottom:14px}
+  .list-title #list-title{font-size:.95rem;letter-spacing:.01em;text-transform:capitalize;color:var(--red);font-weight:700}
+  .list-count{display:none}
+  .search{display:flex;align-items:center;gap:9px;border:1px solid var(--ink);padding:9px 12px;transition:border-color .12s}
+  .search:focus-within{border-color:var(--red)}
+  .search-ic{width:15px;height:15px;flex:0 0 15px;color:#3a3a3a;transition:color .12s}
+  .search:focus-within .search-ic{color:var(--red)}
+  .search input{flex:1;min-width:0;font-family:var(--mono);font-size:.85rem;letter-spacing:.01em;color:var(--ink);
+    background:none;border:none;padding:0;outline:none}
+  .search input::placeholder{color:#b0b0a9}
+  .list-scroll{flex:1;overflow-y:auto}
+  .list-add{font-family:var(--mono);font-size:.9rem;letter-spacing:.06em;font-weight:600;color:var(--ink);background:#fff;
+    border:none;border-top:1px solid var(--ink);border-radius:0;padding:13px 20px;cursor:pointer;text-align:left;transition:color .12s,background-color .12s}
+  .list-add:hover{background:var(--ink);color:#fff}
+
+  .mrow{position:relative;display:flex;gap:12px;padding:14px 20px;border-bottom:1px solid #e4e4e0;cursor:pointer;transition:background-color .1s}
+  .mrow:hover{background:#f7f7f5}
+  .mrow.sel{background:#fbeaea;box-shadow:inset 3px 0 0 var(--red)}
+  .mrow.unread{box-shadow:inset 3px 0 0 var(--red)}
+  .mrow.unread.sel{box-shadow:inset 3px 0 0 var(--red)}
+  .avatar{flex:0 0 34px;width:34px;height:34px;border:1px solid var(--ink);border-radius:0;background:#fff;color:var(--ink);
+    display:flex;align-items:center;justify-content:center;font-size:.82rem;font-weight:700;text-transform:uppercase;user-select:none;overflow:hidden}
+  .avatar img{width:100%;height:100%;object-fit:contain;padding:3px;display:block}
+  .avatar.has-icon{background:#fff}
+  .mrow.unread .avatar.has-icon{background:#fff;border-color:var(--red)}
+  .mrow.unread .avatar{background:var(--red);border-color:var(--red);color:#fff}
+  .mrow-main{flex:1;min-width:0}
+  .mrow-top{display:flex;align-items:baseline;gap:10px}
+  .mrow-from{font-size:.88rem;letter-spacing:.01em;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1}
+  .mrow-time{font-size:.72rem;letter-spacing:.02em;color:#3a3a3a;white-space:nowrap}
+  .mrow-subj{font-size:.82rem;letter-spacing:.01em;color:#1e1e1e;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:3px}
+  .mrow.unread .mrow-from{font-weight:700}
+  .mrow.unread .mrow-subj{color:#1e1e1e}
+  .dot{display:none}
+  .list-empty{padding:20px 22px;color:#3a3a3a;font-size:.84rem;letter-spacing:.02em;line-height:1.7}
+
+  .viewpane{flex:1;position:relative;overflow-y:auto;min-width:0;background:#fff}
+  .vp{display:none}
+  .vp.on{display:block}
+  .pane-blank{height:100%;display:none;flex-direction:column;align-items:center;justify-content:center;color:#a0a09a}
+  .pane-blank.on{display:flex}
+  .blank-ic{width:56px;height:56px;image-rendering:pixelated;display:block}
+  .blank-line{margin-top:18px;font-size:.95rem;letter-spacing:.03em;color:#7b7b74;font-weight:600}
+
+  .reader{padding:36px 46px 64px;max-width:800px}
+  .rd-actions{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:28px}
+  .rd-btn{font-family:var(--mono);font-size:.9rem;letter-spacing:.06em;font-weight:600;color:var(--ink);background:#fff;
+    border:1px solid var(--ink);border-radius:0;padding:9px 20px;cursor:pointer;transition:background-color .12s,color .12s,border-color .12s}
+  .rd-btn:hover{background:var(--ink);color:#fff}
+  .rd-btn.danger{color:var(--red);border-color:var(--red)}
+  .rd-btn.danger:hover{background:var(--red);color:#fff;border-color:var(--red)}
+  .rd-subject{font-size:1.5rem;font-weight:700;letter-spacing:.005em;line-height:1.3;color:var(--ink)}
+  .rd-meta{display:flex;align-items:center;gap:14px;margin:20px 0 26px;padding-bottom:22px;border-bottom:1px solid var(--ink)}
+  .rd-meta .avatar{width:40px;height:40px;flex-basis:40px;font-size:.92rem}
+  .rd-who{flex:1;min-width:0}
+  .rd-from{font-size:.9rem;color:var(--ink);letter-spacing:.01em;font-weight:700}
+  .rd-to{font-size:.76rem;color:#3a3a3a;margin-top:3px;letter-spacing:.02em}
+  .rd-time{font-size:.76rem;color:#3a3a3a;white-space:nowrap;letter-spacing:.02em}
+  .rd-body{font-size:.95rem;line-height:1.85;letter-spacing:.005em;color:#232323;white-space:pre-wrap;word-wrap:break-word}
+
+  .composer,.contacts-view,.settings-view{padding:36px 46px 64px;max-width:700px}
+  .cp-head{font-size:.95rem;letter-spacing:.01em;text-transform:capitalize;color:var(--red);font-weight:700;
+    margin-bottom:26px;padding-bottom:16px;position:relative}
+  .cp-head::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;
+    background-image:repeating-linear-gradient(to right,var(--ink) 0 10px,transparent 10px 18px);
+    background-size:100% 2px;background-repeat:repeat-x}
+  .composer{display:none;flex-direction:column;height:100vh;max-width:720px}
+  .composer.on{display:flex}
+  .cp-field{margin-bottom:20px;display:flex;flex-direction:column}
+  .cp-field.cp-grow{flex:1;min-height:0}
+  .cp-field label{font-size:.82rem;letter-spacing:.01em;text-transform:capitalize;color:#1e1e1e;margin-bottom:8px}
+  .cp-field .opt{text-transform:none;letter-spacing:.02em;color:#b0b0a9}
+  .addr-row{display:flex;align-items:stretch;border:1px solid var(--ink)}
+  .addr-row input{flex:1;border:none;padding:11px 13px;font-family:var(--mono);font-size:.9rem;color:var(--ink);outline:none}
+  .addr-row .suffix{display:flex;align-items:center;padding:0 13px;background:#f2f2f0;border-left:1px solid var(--ink);color:#1e1e1e;font-size:.85rem}
+  .cp-field > input,#c-subj{width:100%;font-family:var(--mono);font-size:.9rem;color:var(--ink);background:#fff;border:1px solid var(--ink);border-radius:0;padding:11px 13px;outline:none;transition:border-color .12s}
+  .cp-field > input:focus,#c-subj:focus{border-color:var(--red)}
+  .composer textarea,#c-body{flex:1;min-height:240px;resize:none;width:100%;font-family:var(--mono);font-size:.9rem;
+    line-height:1.7;color:var(--ink);background:#fff;border:1px solid var(--ink);border-radius:0;padding:13px 15px;outline:none;transition:border-color .12s}
+  .composer textarea:focus{border-color:var(--red)}
+  .cp-foot{display:flex;align-items:center;gap:18px;margin-top:20px}
+  .cp-foot .msg{margin-top:0}
+  .action.compact{width:auto;font-family:var(--mono);font-weight:600;font-size:.92rem;letter-spacing:.06em;color:var(--red);
+    background:#fff;border:1px solid var(--red);border-radius:0;padding:9px 24px;cursor:pointer;transition:background-color .12s,color .12s,border-color .12s;text-indent:0}
+  .action.compact:hover{background:var(--red);color:#fff}
+  .msg{font-size:.82rem;letter-spacing:.02em;color:#1e1e1e;margin-top:14px;min-height:1.1em}
+  .msg.err{color:var(--red)}
+  .opt{color:#b0b0a9}
+
+  .set-section{padding:20px 0;border-bottom:1px solid #e4e4e0}
+  .set-section:last-child{border-bottom:none}
+  .set-title{font-size:.9rem;letter-spacing:.01em;text-transform:capitalize;color:var(--red);font-weight:700;margin-bottom:14px}
+  .set-row{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:7px 0;font-size:.88rem}
+  .blocked-list,.login-list{margin-top:10px}
+  .blocked-list .rd-btn{font-size:.78rem;padding:5px 12px}
+  .blocked-list .set-row{border-bottom:1px solid #ececea}
+  .blocked-list .set-row:last-child{border-bottom:none}
+  .set-k{color:#1e1e1e;letter-spacing:.04em}
+  .set-v{color:var(--ink);letter-spacing:.02em}
+  .set-note{font-size:.82rem;line-height:1.75;color:#1e1e1e;letter-spacing:.01em}
+  .plan-note{font-size:.85rem;line-height:1.7;color:#1e1e1e;margin-bottom:14px}
+  .settings-view .pay{margin-top:22px;display:none;border:1px solid var(--ink);background:#fff;padding:26px 28px}
+  .settings-view .pay.on{display:block}
+  .pay-line{font-size:.92rem;line-height:1.6;letter-spacing:.01em;color:var(--ink);margin-bottom:16px}
+  .pay-line b{font-weight:700;color:var(--red)}
+  .keybox{font-family:var(--mono);font-size:.92rem;letter-spacing:.02em;word-break:break-all;user-select:all;
+    border:1px solid var(--ink);padding:13px 15px;margin:0 0 16px;background:#fff;color:var(--ink)}
+  #pay-qr{border:1px solid var(--ink);display:block;margin:0 0 16px;max-width:220px;height:auto}
+  #pay-status{font-size:.85rem;letter-spacing:.01em;color:#1e1e1e;margin:0 0 16px}
+  .crow{display:flex;gap:12px;margin-top:4px}
+
+  @media (max-width:900px){
+    .mailapp{flex-direction:column;height:auto}
+    .mailstage{height:auto;min-height:100vh}
+    .rail{flex-basis:auto;flex-direction:row;flex-wrap:wrap;align-items:center;gap:8px;border-right:none;border-bottom:1px solid var(--ink)}
+    .rail-top{flex:1 1 100%}
+    .rail-compose{margin:10px 0;width:auto}
+    .rail-nav{flex-direction:row;flex-wrap:wrap}
+    .rail-item.active{box-shadow:inset 0 -3px 0 var(--red)}
+    .rail-signout{margin:0 0 0 auto;border-top:none;padding:6px 10px;width:auto}
+    .listpane{flex-basis:auto;border-right:none;border-bottom:1px solid var(--ink)}
+    .list-scroll{max-height:52vh}
+    .reader,.composer,.contacts-view,.settings-view{padding:24px}
+    .composer{height:auto}
+  }
+
+  :root{ --red:#c81414; }
+  #landing{background:#fff}
+  .term{max-width:1180px;margin:0 auto;padding:26px 22px 40px;color:var(--ink);font-family:var(--mono)}
+  .term .red{color:var(--red)}
+  .term img{image-rendering:pixelated}
+
+  .masthead{display:flex;justify-content:center;align-items:center;padding:24px 4px 22px}
+  .mast-logo{height:84px;width:auto}
+
+  .navbar{display:flex;align-items:center;justify-content:space-between;gap:16px;
+    border:1px solid var(--ink);padding:14px 20px;margin-bottom:22px}
+  .navlinks{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  .navauth{display:flex;align-items:center;gap:12px}
+  .nav-tab,.nav-login,.nav-signup{font-family:var(--mono);font-size:.92rem;letter-spacing:.06em;font-weight:600;
+    background:#fff;border:1px solid var(--ink);border-radius:0;padding:9px 22px;cursor:pointer;
+    transition:background-color .12s,color .12s,border-color .12s}
+  .nav-tab{color:var(--ink)}
+  .nav-tab:hover{background:#f2f2f0}
+  .nav-tab.active{background:var(--ink);color:#fff}
+  .nav-login{color:var(--ink)}
+  .nav-login:hover{background:var(--ink);color:#fff}
+  .nav-signup{color:var(--red);border-color:var(--red)}
+  .nav-signup:hover{background:var(--red);color:#fff}
+  .pipe{color:#c9c9c4}
+
+  .rd-back{display:none}
+  @media (max-width:720px){
+    .rd-back{display:inline-block;margin-bottom:12px;font-family:var(--mono);font-weight:600;font-size:.85rem;
+      letter-spacing:.04em;color:var(--ink);background:#fff;border:1px solid var(--ink);border-radius:0;padding:8px 16px;cursor:pointer}
+    .rd-back:hover{background:var(--ink);color:#fff}
+    .mailapp{flex-direction:column;height:100vh;height:100dvh;min-height:0;overflow:hidden}
+
+    .menu-btn{display:inline-flex;flex-direction:column;justify-content:center;gap:4px;
+      width:30px;height:30px;padding:0 4px;margin-right:10px;background:none;border:none;cursor:pointer;flex:0 0 auto}
+    .menu-btn span{display:block;height:2px;width:20px;background:var(--ink);border-radius:0}
+    .list-title{display:flex;align-items:center}
+
+    .rail{position:fixed;top:0;left:0;bottom:0;z-index:60;width:80%;max-width:300px;
+      background:#fff;border-right:1px solid var(--ink);border-bottom:none;
+      padding:18px 16px;overflow-y:auto;
+      transform:translateX(-102%);transition:transform .22s ease;
+      display:flex !important;flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:0}
+    .rail-top{flex:0 0 auto}
+    body.drawer .rail{transform:translateX(0)}
+    .drawer-back{display:block;position:fixed;inset:0;z-index:55;background:rgba(0,0,0,.38);
+      opacity:0;pointer-events:none;transition:opacity .22s ease}
+    body.drawer .drawer-back{opacity:1;pointer-events:auto}
+
+    .rail-top{padding:0 0 2px}
+    .rail-compose{margin:14px 0 14px;width:100%;padding:11px 14px;font-size:.9rem}
+    .rail-nav{flex-direction:column;flex-wrap:nowrap;gap:2px;overflow:visible}
+    .rail-item{width:100%;flex:0 0 auto;padding:11px 12px;border:none;border-radius:0;
+      font-size:.92rem;text-align:left;justify-content:space-between}
+    
+    .rail-item.active{color:var(--red);font-weight:700;background:#fbeaea;
+      box-shadow:inset 3px 0 0 var(--red)}
+    .rail-count{display:inline}
+    .rail-signout{margin:18px 0 0;width:100%;padding:10px;border:1px solid var(--ink);
+      border-top:1px solid var(--ink);text-align:center;font-size:.85rem}
+
+    .listpane{flex:1 1 auto;width:100%;border-right:none;border-bottom:none;
+      height:100vh;height:100dvh;min-height:0;overflow:hidden}
+    .list-scroll{flex:1 1 auto;min-height:0;max-height:none;overflow-y:auto;-webkit-overflow-scrolling:touch}
+    .list-head{flex:0 0 auto}
+
+    .viewpane{flex:1 1 auto;width:100%;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch}
+    
+    body.blank-pane .viewpane{display:none !important}
+    body.blank-pane .listpane{border-bottom:none}
+    
+    body.pane-open .listpane{display:none !important}
+
+    .cp-head{display:flex;align-items:center}
+    .pane-menu{display:inline-flex;flex-direction:column;justify-content:center;gap:4px;
+      width:26px;height:26px;padding:0;margin-right:10px;background:none;border:none;cursor:pointer;flex:0 0 auto}
+    .pane-menu span{display:block;height:2px;width:20px;background:var(--ink)}
+
+    body.reading .listpane{display:none !important}
+  }
+
+  .alias-add{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:10px 0 6px}
+  .alias-add input{font-family:var(--mono);font-size:.88rem;padding:8px 10px;border:1px solid var(--ink);
+    border-radius:0;background:#fff;color:var(--ink);width:170px}
+  .alias-domain{font-family:var(--mono);font-size:.88rem;color:var(--red);font-weight:600}
+  @media (max-width:560px){ .alias-add input{flex:1;min-width:0;width:auto} }
+
+  .account-grid{display:flex;gap:28px;align-items:flex-start;justify-content:flex-start}
+  .account-info{flex:0 0 auto;min-width:0;width:250px}
+  .account-info .set-row{justify-content:flex-start;gap:0}
+  .account-info .set-k{flex:0 0 96px;width:96px}
+  .account-info .set-v{text-align:left}
+  .account-pfp{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:20px;width:150px}
+  @media (min-width:561px){
+    .account-title{margin-top:84px}
+    .account-pfp{margin-top:-84px}
+  }
+  .pfp-circle{width:104px;height:104px;flex:0 0 104px;border-radius:50%;overflow:hidden;
+    border:1px solid var(--ink);background:#f4f4f0;display:flex;align-items:center;justify-content:center;
+    cursor:pointer;position:relative}
+  .pfp-circle img{width:100%;height:100%;object-fit:cover;display:block}
+  .pfp-circle span{font-family:var(--mono);font-weight:700;font-size:1.9rem;color:var(--red);text-transform:uppercase}
+  .pfp-btns{display:flex;flex-direction:column;gap:8px;align-items:stretch;width:100%}
+  .pfp-btns .rd-btn{white-space:nowrap;text-align:center;width:100%;padding:9px 8px;font-size:.85rem}
+  .account-pfp .msg{text-align:center}
+  @media (max-width:560px){
+    .account-grid{flex-direction:column;gap:20px;align-items:flex-start}
+    .account-info{width:100%}
+    .account-pfp{width:100%;align-items:flex-start;margin-top:0}
+    .pfp-btns{width:auto;min-width:180px}
+    .account-title{margin-top:0}
+  }
+
+  .tab-pane{display:none}
+  .tab-pane.on{display:block}
+  .welcome-row{display:flex;gap:40px;align-items:flex-start;margin-bottom:24px}
+  .welcome-left{flex:0 0 320px;display:flex;flex-direction:column;gap:22px}
+  .haku-char{width:100%;height:auto;display:block}
+  .welcome-text{flex:1;margin-bottom:0}
+  .img-slot{border:1px dashed #b8b8b2;background:repeating-linear-gradient(45deg,#fafafa 0 12px,#f2f2ee 12px 24px);
+    min-height:220px;display:flex;align-items:center;justify-content:center}
+  .img-slot-label{font-family:var(--mono);font-size:.9rem;letter-spacing:.18em;color:#b0b0a9;text-transform:uppercase}
+
+  .term .box{border:1px solid var(--ink);background:#fff;padding:26px 30px;margin-bottom:22px}
+  .box-title{font-size:1.15rem;font-weight:700;letter-spacing:.02em;margin-bottom:12px}
+  .rule{height:8px;margin:0 0 20px;
+    background-image:repeating-linear-gradient(to right,var(--ink) 0 10px,transparent 10px 18px);
+    background-position:0 50%;background-size:100% 2px;background-repeat:repeat-x}
+
+  .welcome{display:flex;align-items:center;gap:34px}
+  .welcome-copy{flex:1}
+  .wc-head{font-size:1.35rem;font-weight:700;margin-bottom:16px}
+  .welcome-copy p{font-size:1rem;line-height:1.95;letter-spacing:.01em;color:#1c1c1c}
+  .px{image-rendering:pixelated;flex:0 0 auto}
+  .px-lg{width:112px;height:112px}
+  .feature .px{width:56px;height:56px;margin-bottom:14px}
+
+  .feature-row{display:flex;gap:22px;margin-bottom:22px}
+  .feature-row .box{flex:1;margin-bottom:0}
+  .feat-head{font-size:1rem;font-weight:700;margin-bottom:10px}
+  .feature p{font-size:.92rem;line-height:1.85;color:#232323}
+
+  .prose{font-size:.98rem;line-height:1.95;letter-spacing:.01em;color:#1e1e1e;margin-bottom:14px}
+  .prose:last-child{margin-bottom:0}
+
+  .plans{display:flex;gap:30px;margin-bottom:22px}
+  .plan{flex:1;border:1px solid var(--ink);padding:20px 22px}
+  .plan-name{font-size:.9rem;font-weight:700;letter-spacing:.04em;color:var(--red);margin-bottom:10px}
+  .plan-price{font-size:1.9rem;font-weight:700;color:var(--ink);line-height:1;margin-bottom:18px}
+  .plan-per{font-size:.82rem;font-weight:400;letter-spacing:.06em;color:#8a8a86}
+  .plan-list{list-style:none}
+  .plan-list li{font-size:.92rem;letter-spacing:.01em;color:#232323;padding:6px 0}
+  .mk{color:var(--ink);margin-right:8px;font-weight:700}
+  .mk-r{color:var(--red)}
+  .mk-off{color:#c2c2bc;font-weight:400}
+  .mk-ic{width:20px;height:20px;margin-right:10px;vertical-align:-4px;image-rendering:pixelated;image-rendering:crisp-edges}
+  .plan-list li{display:flex;align-items:center}
+
+  .partners{display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;margin-top:24px;padding-top:22px;border-top:1px solid var(--line)}
+  .partners img{image-rendering:auto}
+  .pt-link{display:inline-flex;align-items:center}
+  .pt-link:hover{opacity:.7}
+
+  .roadmap{display:flex;gap:34px;align-items:flex-start}
+  .road-list{list-style:none;flex:1}
+  .road-list li{font-size:1rem;letter-spacing:.01em;color:#1e1e1e;padding:7px 0}
+  .quote{flex:0 0 340px;border:1px dashed var(--red);padding:24px;text-align:center}
+  .quote p{font-size:1.02rem;line-height:1.7;color:#1c1c1c}
+  .quote-by{margin-top:12px;color:#3a3a3a}
+
+  .term .authbox{max-width:560px;margin:0 auto}
+  .term .field{margin-bottom:20px}
+  .term label{display:block;font-family:var(--mono);font-weight:600;font-size:.82rem;letter-spacing:.08em;
+    text-transform:none;color:var(--ink);margin-bottom:9px}
+  .term input{width:100%;font-family:var(--mono);font-size:.95rem;letter-spacing:.02em;color:var(--ink);
+    background:#fff;border:1px solid var(--ink);border-radius:0;padding:12px 14px;outline:none}
+  .term input:focus{border-color:var(--red)}
+  .term input::placeholder{color:#a7a7a2}
+  .term .addr{font-size:.8rem;letter-spacing:.02em;color:#8a8a86;margin-top:9px;min-height:0}
+  .term .addr b{color:var(--red);font-weight:600}
+  .term .action{width:100%;font-family:var(--mono);font-weight:700;font-size:.92rem;letter-spacing:.12em;
+    color:#fff;background:var(--ink);border:1px solid var(--ink);border-radius:0;padding:13px 16px;margin-top:4px;
+    cursor:pointer;transition:background-color .12s,color .12s;text-indent:0}
+  .term .action:hover{background:var(--red);border-color:var(--red);color:#fff}
+  .term .action[disabled]{opacity:.5;cursor:default}
+  .term .authlinks{margin-top:18px}
+  .term .link{font-family:var(--mono);font-size:.86rem;letter-spacing:.04em;color:var(--ink);
+    background:none;border:none;padding:0;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+  .term .link:hover{color:var(--red)}
+  .term .msg{font-size:.82rem;letter-spacing:.02em;color:#6a6a66;margin-top:16px;min-height:1.1em}
+  .term .msg.err{color:var(--red)}
+
+  @media (max-width:820px){
+    .masthead{gap:16px}
+    .mast-logo{height:56px}
+    .navbar{flex-wrap:wrap}
+    .welcome{flex-direction:column;text-align:center}
+    .plans{flex-direction:column}
+    .quote{flex-basis:auto}
+    .term .box{padding:20px}
+  }
+
+  @media (max-width:560px){
+    .term{padding:14px 12px}
+    .mast-logo{height:38px}
+    .navbar{flex-direction:column;gap:12px;padding:12px}
+    .navlinks{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;width:100%}
+    .navauth{display:flex;justify-content:center;gap:8px;width:100%}
+    .nav-tab,.nav-login,.nav-signup{font-size:.82rem;padding:8px 14px}
+    .box{padding:18px 15px}
+    .box-title{font-size:1.05rem}
+    .prose{font-size:.94rem;line-height:1.75}
+    .welcome-row{flex-direction:column;text-align:center;gap:18px}
+    .welcome-left{flex:0 0 auto;width:100%;align-items:center}
+    .haku-char{width:auto;max-width:230px;max-height:290px;height:auto;margin:0 auto;display:block}
+    .partners{gap:18px;justify-content:center}
+    .partners img{height:26px}
+          .plans{flex-direction:column}
+    .plan{width:100%}
+  }
+
+  .site-copy{text-align:center;font-size:.85rem;letter-spacing:.04em;color:#8a8a86;margin:26px 0 4px}
+</style>
+</head>
+<body>
+
+<div id="landing">
+ <div class="term">
+
+  <header class="masthead">
+    <img class="mast-logo" src="logo-pixel.png" alt="Haku.cx">
+  </header>
+
+  <nav class="navbar">
+    <div class="navlinks">
+      <button class="nav-tab active" data-tab="home">Home</button>
+      <button class="nav-tab" data-tab="encryption">Encryption</button>
+      <button class="nav-tab" data-tab="pricing">Pricing</button>
+    </div>
+    <div class="navauth">
+      <button class="nav-login" data-go="v-login">login</button>
+      <button class="nav-signup" data-go="v-signup">sign up</button>
+    </div>
+  </nav>
+
+  <section class="view on" id="v-home">
+
+    <div class="tab-pane on" id="tab-home">
+      <div class="box">
+        <div class="box-title red">welcome to haku.cx</div>
+        <div class="rule"></div>
+        <div class="welcome-row">
+          <div class="welcome-left">
+            <img class="haku-char" src="hakuanime.png" alt="Haku">
+          </div>
+          <div class="welcome-text">
+            <p class="prose">Haku.cx is a simple privacy focused email provider and is run by a small team of developers in Netherlands on a VPS. There is no big company in the middle. We chose the name haku because it stands for white/pure in Japanese which also matches the theme of our site.</p>
+            <p class="prose">Haku.cx is available on Tor. Tor uses layered encryption across three relays to anonymize connections, so nobody can see where you are connecting from. Support for the I2P network is coming soon.</p>
+            <p class="prose">Haku.cx is completely open source. That means our site is completely public, so anyone can inspect the code for themselves. You dont have to take our word for it, you can go trough every line and verify how everything works. This also proves that the encryption we use is actually real and that we dont steal or collect your data.</p>
+          </div>
+        </div>
+        <div class="partners">
+          <span class="pt-link pt-soon" title="I2P coming soon"><img class="pt logo-soon" src="logo-soon.png" alt="I2P coming soon"></span>
+          <a class="pt-link" href="http://kc3fd3e6bhp4uwitcbasfe2a4kp6y22lxiihgxhlm4xn4vn2t6yw3nyd.onion" title="haku.cx on Tor"><img class="pt logo-tor" src="logo-tor.png" alt="Tor"></a>
+          <a class="pt-link" href="https://en.wikipedia.org/wiki/Bitcoin" target="_blank" rel="noopener noreferrer"><img class="pt logo-bitcoin" src="logo-bitcoin.png" alt="Bitcoin"></a>
+          <a class="pt-link" href="https://github.com/hakucx/Haku" target="_blank" rel="noopener noreferrer"><img class="pt logo-github" src="logo-github.png" alt="GitHub"></a>
+          <a class="pt-link" href="https://cryptapi.io/" target="_blank" rel="noopener noreferrer"><img class="pt logo-cryptapi" src="cryptapi.svg" alt="CryptAPI"></a>
+          <a class="pt-link" href="https://t.me/hakucx" target="_blank" rel="noopener noreferrer"><img class="pt logo-telegram" src="telegram.png" alt="Telegram"></a>
+        </div>
+      </div>
+    </div>
+
+    <div class="tab-pane" id="tab-encryption">
+      <div class="box">
+        <div class="box-title red">encryption</div>
+        <div class="rule"></div>
+        <p class="prose">Haku.cx encrypts your email with cryptography, a mathematical process that turns readable text into unreadable data that can only be unlocked with the right key. Your keys are created in your browser and locked with your password. The server never sees them, so we cannot read your stored mail. If someone would get access to the database, they would find only encrypted data. Your mail and your account stay locked, because the key that unlocks them is locked with your password, and your password never reaches the server. The only way in is to guess and crack a password.</p>
+        <p class="prose">Mail between Haku users is fully end to end encrypted. It is encrypted in the sender's browser and only ever decrypted in the recipient's browser. Mail arriving from outside providers (like Gmail) reaches our server unencrypted.</p>
+        <p class="prose">Each account has an RSA 2048 keypair generated in your browser. Your private key is encrypted with your password (PBKDF2 SHA 256, 310,000 iterations, AES 256 GCM) before it is stored, so the server never sees it. Every message is sealed with a fresh AES 256 GCM key, which is then wrapped to your RSA public key. A new key is made for every single message, so even two identical emails are encrypted differently and nothing can be matched by looking at the encrypted data.</p>
+        <p class="prose">We do not only encrypt the content of your mail. The sender address of every message is also locked to your key, so the database holds no record of who talks to whom. To still filter spam and blocked senders, the server keeps only a one way fingerprint of an address, never the address itself. Your contacts are handled the same way. Your whole address book is locked to your key, and the server stores nothing but encrypted data.</p>
+        <p class="prose">No third party sits between you and our server. There is no content delivery network and no proxy in front of the site, so no outside company ever sees your traffic, your password, your login or your encrypted keys on the way to us. Every page, including this one, is served straight from our own machine. The only outside service involved is DNS, the public address book that turns haku.cx into a server address, and it only ever sees a lookup, never you or your data.</p>
+        <p class="prose">We keep no logs. The server does not record your IP address, there is no login history and no record of when or from where you connect. Nothing about your activity is written down.</p>
+        <p class="prose">Haku.cx also runs on Tor. On that network there is no certificate authority and no exposed server address. Payments work the same way, upgrades are paid in Bitcoin through CryptAPI with no KYC, and once a payment is done the link between your account and the payment address is erased.</p>
+      </div>
+    </div>
+
+    <div class="tab-pane" id="tab-pricing">
+      <div class="box">
+        <div class="box-title red">pricing</div>
+        <div class="rule"></div>
+        <div class="plans">
+          <div class="plan">
+            <div class="plan-name">Free</div>
+            <div class="plan-price">$0</div>
+            <ul class="plan-list">
+              <li><img class="mk-ic" src="ic-storage.png" alt=""> 150 mb storage</li>
+              <li><img class="mk-ic" src="ic-send.png" alt=""> send 10 emails per day</li>
+              <li><img class="mk-ic" src="ic-receive.png" alt=""> receive unlimited</li>
+              <li><img class="mk-ic" src="ic-x.png" alt=""> no email aliases</li>
+              <li><img class="mk-ic" src="ic-free.png" alt=""> free forever</li>
+            </ul>
+          </div>
+          <div class="plan">
+            <div class="plan-name">Paid</div>
+            <div class="plan-price">$10</div>
+            <ul class="plan-list">
+              <li><img class="mk-ic" src="ic-storage.png" alt=""> 10 gb storage</li>
+              <li><img class="mk-ic" src="ic-send.png" alt=""> send unlimited</li>
+              <li><img class="mk-ic" src="ic-receive.png" alt=""> receive unlimited</li>
+              <li><img class="mk-ic" src="ic-alias.png" alt=""> 10 email aliases</li>
+              <li><img class="mk-ic" src="ic-bitcoin.png" alt=""> pay with bitcoin</li>
+            </ul>
+          </div>
+        </div>
+        <p class="prose">The free plan includes 150 MB of storage and allows you to send up to 10 emails per day. You can receive unlimited emails, and both free and paid accounts include the same level of encryption and security. Your free account never expires. If you run out of storage, simply delete old emails to free up space.</p>
+        <p class="prose">The paid plan includes 10 GB of storage with unlimited sending and receiving of emails, and up to 10 aliases. An alias is an extra address that lands in the same inbox, so you can give a different address to every site you sign up to. If one of them ever starts getting spam you delete just that address and your real one stays private. Once you purchase a paid email address, it is yours forever. There are no recurring subscription fees.</p>
+        <p class="prose">Haku.cx uses CryptAPI to process payments, allowing you to pay without KYC. We currently accept Bitcoin (BTC) as our only payment method.</p>
+      </div>
+    </div>
+
+  </section>
+
+  <section class="view" id="v-login">
+    <div class="box authbox">
+      <div class="box-title red">login</div>
+      <div class="rule"></div>
+      <div class="field">
+        <label for="li-user">username</label>
+        <input id="li-user" type="text" placeholder="your username" autocomplete="off" spellcheck="false">
+      </div>
+      <div class="field">
+        <label for="li-pass">password</label>
+        <input id="li-pass" type="password" placeholder="your password">
+      </div>
+      <button class="action" id="btn-login">login &rarr;</button>
+      <p class="msg" id="li-msg"></p>
+      <div class="authlinks"><button class="link" data-go="v-signup">create an account</button></div>
+    </div>
+  </section>
+
+  <section class="view" id="v-signup">
+    <div class="box authbox">
+      <div class="box-title red">create account</div>
+      <div class="rule"></div>
+      <div class="field">
+        <label for="su-user">username</label>
+        <input id="su-user" type="text" placeholder="choose a username" autocomplete="off" spellcheck="false">
+        <p class="addr" id="su-addr"></p>
+      </div>
+      <div class="field">
+        <label for="su-pass">password</label>
+        <input id="su-pass" type="password" placeholder="choose a password">
+      </div>
+      <div class="field">
+        <label for="su-pass2">confirm password</label>
+        <input id="su-pass2" type="password" placeholder="repeat your password">
+      </div>
+      <button class="action" id="btn-signup">create account &rarr;</button>
+      <p class="msg" id="su-msg"></p>
+      <div class="authlinks"><button class="link" data-go="v-login">back to login</button></div>
+    </div>
+  </section>
+
+  <div class="site-copy">&copy; 2026 haku.cx</div>
+
+ </div>
+</div>
+
+<div class="mailstage" id="mailstage">
+  <div class="mailapp">
+
+    <div class="drawer-back" id="drawer-back"></div>
+
+    <aside class="rail">
+      <div class="rail-top">
+        <div class="rail-brand">haku<span class="red">.cx</span></div>
+        <div class="rail-addr" id="who"></div>
+      </div>
+
+      <button class="rail-compose" id="btn-compose">
+        <span class="rc-plus">+</span> compose
+      </button>
+
+      <nav class="rail-nav">
+        <button class="rail-item" data-nav="inbox">
+          <span class="ri-label">mail</span><span class="ri-count" id="count-inbox"></span>
+        </button>
+        <button class="rail-item" data-nav="sent">
+          <span class="ri-label">sent</span>
+        </button>
+        <button class="rail-item" data-nav="contacts">
+          <span class="ri-label">contacts</span>
+        </button>
+        <button class="rail-item" data-nav="archive">
+          <span class="ri-label">archive</span><span class="ri-count" id="count-archive"></span>
+        </button>
+        <button class="rail-item" data-nav="spam">
+          <span class="ri-label">spam</span><span class="ri-count" id="count-spam"></span>
+        </button>
+        <button class="rail-item" data-nav="trash">
+          <span class="ri-label">trash</span>
+        </button>
+        <button class="rail-item" data-nav="settings">
+          <span class="ri-label">settings</span>
+        </button>
+      </nav>
+
+      <button class="rail-signout" id="btn-logout">sign out</button>
+    </aside>
+
+    <section class="listpane" id="listpane">
+      <header class="list-head">
+        <div class="list-title">
+          <button class="menu-btn" id="menu-btn" aria-label="menu">
+            <span></span><span></span><span></span>
+          </button>
+          <span id="list-title">mail</span><span class="list-count" id="list-count"></span>
+        </div>
+        <div class="search">
+          <svg class="search-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.5" y2="16.5"/></svg>
+          <input id="search" type="text" placeholder="search mail" autocomplete="off" spellcheck="false">
+        </div>
+      </header>
+
+      <div class="list-scroll" id="list-scroll">
+        <div id="maillist"></div>
+        <div id="contactlist" style="display:none"></div>
+        <div class="list-empty" id="list-empty" style="display:none"></div>
+      </div>
+
+      <button class="list-add" id="btn-add-contact-open" style="display:none">+ new contact</button>
+    </section>
+
+    <section class="viewpane" id="viewpane">
+
+      <div class="pane-blank vp on" id="v-blank">
+        <img class="blank-ic" id="blank-ic" src="ic-mail-blank.png" alt="">
+        <p class="blank-line" id="blank-line">Select a message to read it.</p>
+      </div>
+
+      <article class="reader vp" id="v-reader">
+        <button class="rd-back" id="rd-back">&larr; back</button>
+        <div class="rd-actions">
+          <button class="rd-btn" id="rd-reply">reply</button>
+          <button class="rd-btn" id="rd-forward">forward</button>
+          <button class="rd-btn" id="rd-inbox">move to inbox</button>
+          <button class="rd-btn" id="rd-archive">archive</button>
+          <button class="rd-btn" id="rd-spam">mark spam</button>
+          <button class="rd-btn" id="rd-trash">delete</button>
+          <button class="rd-btn danger" id="rd-block">block sender</button>
+          <button class="rd-btn danger" id="rd-delete">delete forever</button>
+        </div>
+        <h1 class="rd-subject" id="rd-subject"></h1>
+        <div class="rd-meta">
+          <div class="avatar" id="rd-avatar"></div>
+          <div class="rd-who">
+            <div class="rd-from" id="rd-from"></div>
+            <div class="rd-to" id="rd-to"></div>
+          </div>
+          <div class="rd-time" id="rd-time"></div>
+        </div>
+        <div class="rd-body" id="rd-body"></div>
+      </article>
+
+      <div class="composer vp" id="v-compose">
+        <div class="cp-head"><button class="pane-menu" aria-label="menu"><span></span><span></span><span></span></button><span>new message</span></div>
+        <div class="cp-field">
+          <label for="c-to">to</label>
+          <input id="c-to" type="text" placeholder="email" autocomplete="off" spellcheck="false">
+        </div>
+        <div class="cp-field">
+          <label for="c-subj">subject</label>
+          <input id="c-subj" type="text" placeholder="subject" autocomplete="off">
+        </div>
+        <div class="cp-field cp-grow">
+          <label for="c-body">message</label>
+          <textarea id="c-body" placeholder="write your message"></textarea>
+        </div>
+        <div class="cp-foot">
+          <button class="action compact" id="btn-send">send</button>
+          <button class="rd-btn" id="btn-cancel">discard</button>
+          <span class="msg" id="c-msg"></span>
+        </div>
+      </div>
+
+      <div class="contacts-view vp" id="v-contacts">
+        <div class="cp-head" id="contact-head"><button class="pane-menu" aria-label="menu"><span></span><span></span><span></span></button><span>new contact</span></div>
+        <div class="cp-field">
+          <label for="contact-name">name <span class="opt">(optional)</span></label>
+          <input id="contact-name" type="text" placeholder="e.g. Alex" autocomplete="off">
+        </div>
+        <div class="cp-field">
+          <label for="contact-addr">email address</label>
+          <input id="contact-addr" type="text" placeholder="alex@haku.cx" autocomplete="off" spellcheck="false">
+        </div>
+        <div class="cp-foot">
+          <button class="action compact" id="btn-save-contact">save contact</button>
+          <button class="rd-btn" id="btn-contact-message" style="display:none">send message</button>
+          <button class="rd-btn" id="btn-contact-delete" style="display:none">delete</button>
+          <span class="msg" id="contact-msg"></span>
+        </div>
+      </div>
+
+      <div class="settings-view vp" id="v-settings">
+        <div class="cp-head"><button class="pane-menu" aria-label="menu"><span></span><span></span><span></span></button><span>settings</span></div>
+
+        <div class="set-section">
+          <div class="set-title account-title">account</div>
+
+          <div class="account-grid">
+            <div class="account-info">
+              <div class="set-row"><span class="set-k">email</span><span class="set-v" id="set-addr"></span></div>
+              <div class="set-row"><span class="set-k">plan</span><span class="set-v" id="pu-plan">&mdash;</span></div>
+              <div class="set-row"><span class="set-k">storage</span><span class="set-v" id="pu-storage">&mdash;</span></div>
+              <div class="set-row"><span class="set-k">sending</span><span class="set-v" id="pu-send">&mdash;</span></div>
+            </div>
+
+            <div class="account-pfp">
+              <div class="pfp-circle" id="pfp-circle" title="profile picture">
+                <img id="pfp-img" alt="" style="display:none">
+                <span id="pfp-initial"></span>
+              </div>
+              <div class="pfp-btns">
+                <button class="rd-btn" id="btn-pfp-pick">change image</button>
+                <button class="rd-btn danger" id="btn-pfp-clear">remove</button>
+              </div>
+              <span class="msg" id="pfp-msg"></span>
+            </div>
+          </div>
+          <input type="file" id="pfp-file" accept="image/*" style="display:none">
+        </div>
+
+        <div class="set-section" id="upgrade-box">
+          <div class="set-title">upgrade</div>
+          <p class="plan-note">one time payment with bitcoin. payments are handled through cryptapi. Once paid you will get 10 GB storage and unlimited sending of emails.</p>
+          <p class="plan-note" id="upgrade-note"></p>
+          <button class="action compact" id="btn-upgrade">Pay $10 bitcoin</button>
+
+          <div class="pay" id="pay">
+            <p class="pay-line">send exactly <b id="pay-amount"></b> to this bitcoin address:</p>
+            <div class="keybox" id="pay-address"></div>
+            <img id="pay-qr" alt="bitcoin payment qr" style="display:none">
+            <p class="msg" id="pay-status">waiting for payment&hellip;</p>
+            <div class="crow">
+              <button class="rd-btn" id="pay-cancel">cancel</button>
+              <button class="rd-btn" id="pay-sim" style="display:none">simulate payment (local test)</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="set-section">
+          <div class="set-title">aliases</div>
+          <p class="set-note">Extra addresses that land in this same inbox. Give a different one to each
+            site, and if it ever starts getting spam you can delete that address and keep your real one.
+            Up to <span id="alias-max">10</span>.
+            <span id="alias-locked" style="display:none">Upgrade to create your own addresses.</span></p>
+
+          <div id="alias-area" style="display:none">
+            <div class="alias-add">
+              <input id="alias-input" type="text" placeholder="shopping" autocomplete="off" spellcheck="false">
+              <span class="alias-domain">@haku.cx</span>
+              <button class="rd-btn" id="btn-alias-add">add</button>
+            </div>
+            <span class="msg" id="alias-msg"></span>
+            <div id="alias-list" class="blocked-list"></div>
+          </div>
+        </div>
+
+        <div class="set-section">
+          <div class="set-title">blocked senders</div>
+          <p class="set-note">Mail from these addresses is deleted the moment it arrives.</p>
+          <div id="blocked-list" class="blocked-list"></div>
+        </div>
+
+        <div class="set-section">
+          <div class="set-title">storage</div>
+          <p class="set-note">Delete every message in your account to free up space. This cannot be undone.</p>
+          <button class="rd-btn danger" id="btn-clear-mail" style="margin-top:14px">Delete all emails</button>
+          <span class="msg" id="clear-msg"></span>
+        </div>
+
+        <div class="set-section">
+          <div class="set-title">Delete account</div>
+          <p class="set-note">Deleteing your email account erases your mailbox, keys, contacts and all data permanently. There is no way to recover it.</p>
+          <button class="rd-btn danger" id="btn-delete-account" style="margin-top:14px">Delete account</button>
+          <span class="msg" id="del-msg"></span>
+        </div>
+      </div>
+
+    </section>
+  </div>
+</div>
+
+<script>
+const te = new TextEncoder(), td = new TextDecoder();
+const b64  = a => btoa(String.fromCharCode(...new Uint8Array(a)));
+const ub64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+const rand = n => crypto.getRandomValues(new Uint8Array(n));
+const ITERS = 310000;
+
+const HAVE_SUBTLE = !!(window.crypto && window.crypto.subtle);
+function cryptoOk(){
+  if (HAVE_SUBTLE) return true;
+  const host = location.hostname;
+  const onDark = /\.(onion|i2p)$/.test(host);
+  const msg = onDark
+    ? "Your browser is blocking encryption on this address. Open haku over HTTPS, "
+      + "or use a browser that treats .onion/.i2p as secure (Tor Browser, or Firefox "
+      + "with dom.securecontext.allowlist_onions set). Encryption cannot run here, so "
+      + "sign in is disabled to keep your keys safe."
+    : "This page is not running in a secure context, so encryption is unavailable. "
+      + "Please open haku over https://.";
+  alert(msg);
+  return false;
+}
+
+async function pbkdf2(secret, saltBytes){
+  const base = await crypto.subtle.importKey("raw", te.encode(secret), "PBKDF2", false, ["deriveBits","deriveKey"]);
+  return crypto.subtle.deriveKey(
+    {name:"PBKDF2", salt:saltBytes, iterations:ITERS, hash:"SHA-256"},
+    base, {name:"AES-GCM", length:256}, true, ["encrypt","decrypt"]);
+}
+async function pbkdf2Bits(secret, saltBytes){   
+  const base = await crypto.subtle.importKey("raw", te.encode(secret), "PBKDF2", false, ["deriveBits"]);
+  return new Uint8Array(await crypto.subtle.deriveBits(
+    {name:"PBKDF2", salt:saltBytes, iterations:ITERS, hash:"SHA-256"}, base, 256));
+}
+async function seal(key, bytes){
+  const iv = rand(12);
+  const ct = await crypto.subtle.encrypt({name:"AES-GCM", iv}, key, bytes);
+  return {iv:b64(iv), ct:b64(ct)};
+}
+async function open(key, blob){
+  return new Uint8Array(await crypto.subtle.decrypt({name:"AES-GCM", iv:ub64(blob.iv)}, key, ub64(blob.ct)));
+}
+async function genKeypair(){
+  return crypto.subtle.generateKey(
+    {name:"RSA-OAEP", modulusLength:2048, publicExponent:new Uint8Array([1,0,1]), hash:"SHA-256"},
+    true, ["encrypt","decrypt"]);
+}
+const importPub  = spki  => crypto.subtle.importKey("spki",  ub64(spki), {name:"RSA-OAEP", hash:"SHA-256"}, false, ["encrypt"]);
+const importPriv = pkcs8 => crypto.subtle.importKey("pkcs8", pkcs8,      {name:"RSA-OAEP", hash:"SHA-256"}, false, ["decrypt"]);
+
+async function sealMail(pubKey, subject, body){
+  const msgKeyRaw = rand(32);
+  const msgKey = await crypto.subtle.importKey("raw", msgKeyRaw, "AES-GCM", false, ["encrypt"]);
+  const subj = await seal(msgKey, te.encode(subject));
+  const bod  = await seal(msgKey, te.encode(body));
+  const wrapped = await crypto.subtle.encrypt({name:"RSA-OAEP"}, pubKey, msgKeyRaw);
+  return {wkey:b64(wrapped), subj, body:bod};
+}
+
+async function lockMine(text){
+  const keyRaw = rand(32);
+  const k = await crypto.subtle.importKey("raw", keyRaw, "AES-GCM", false, ["encrypt"]);
+  const blob = await seal(k, te.encode(text));
+  const pub = await myPub();
+  const wrapped = await crypto.subtle.encrypt({name:"RSA-OAEP"}, pub, keyRaw);
+  return {wkey: b64(wrapped), blob: JSON.stringify(blob)};
+}
+async function popMine(wkey, blobJson){
+  const raw = await crypto.subtle.decrypt({name:"RSA-OAEP"}, PRIV, ub64(wkey));
+  const k = await crypto.subtle.importKey("raw", new Uint8Array(raw), "AES-GCM", false, ["decrypt"]);
+  return td.decode(await open(k, JSON.parse(blobJson)));
+}
+
+async function openMail(privKey, m){
+  const raw = await crypto.subtle.decrypt({name:"RSA-OAEP"}, privKey, ub64(m.wkey));
+  const msgKey = await crypto.subtle.importKey("raw", new Uint8Array(raw), "AES-GCM", false, ["decrypt"]);
+  return {subj: td.decode(await open(msgKey, m.subj)), body: td.decode(await open(msgKey, m.body))};
+}
+
+const API = "";  
+let TOKEN = null, PRIV = null, ME = null, MYPUB = null;
+
+const LS_KEY = "haku.session";
+async function sessPut(token, encKey){
+  try{
+    const raw = new Uint8Array(await crypto.subtle.exportKey("raw", encKey));
+    localStorage.setItem(LS_KEY, JSON.stringify({t: token, k: b64(raw)}));
+  }catch(e){  }
+}
+function sessKill(){ try{ localStorage.removeItem(LS_KEY); }catch(e){} }
+function readSession(){
+  try{ return JSON.parse(localStorage.getItem(LS_KEY) || "null"); }catch(e){ return null; }
+}
+async function sessBack(){
+  const s = readSession();
+  if (!s || !s.t || !s.k) return false;
+  TOKEN = s.t;
+  try{
+    const res = await api("/api/session");                  
+    const encKey = await crypto.subtle.importKey("raw", ub64(s.k), {name:"AES-GCM"}, true, ["encrypt","decrypt"]);
+    const pkcs8  = await open(encKey, res.enc_priv);
+    PRIV = await importPriv(pkcs8);
+    ME = res.address;
+    await enterApp();
+    return true;
+  }catch(e){
+    TOKEN = null; sessKill();
+    return false;
+  }
+}
+
+async function api(path, opts={}){
+  const headers = Object.assign({"Content-Type":"application/json"}, opts.headers||{});
+  if (TOKEN) headers["Authorization"] = "Bearer " + TOKEN;
+  const res = await fetch(API + path, {...opts, headers});
+  const txt = await res.text();
+  let data; try{ data = txt ? JSON.parse(txt) : {}; }catch{ data = {detail:txt}; }
+  if (!res.ok) throw new Error(data.detail || ("error " + res.status));
+  return data;
+}
+
+const $ = id => document.getElementById(id);
+
+async function pow_(){
+  const {challenge, bits} = await api("/api/pow");
+  const enc = new TextEncoder();
+  const need = bits;
+  for (let nonce = 0; ; nonce++){
+    const buf = await crypto.subtle.digest("SHA-256", enc.encode(challenge + ":" + nonce));
+    const bytes = new Uint8Array(buf);
+    let zeros = 0;
+    for (const b of bytes){
+      if (b === 0){ zeros += 8; continue; }
+      zeros += Math.clz32(b) - 24;
+      break;
+    }
+    if (zeros >= need) return {pow_challenge: challenge, pow_nonce: String(nonce)};
+    if (nonce % 5000 === 0) await new Promise(r => setTimeout(r, 0));  
+  }
+}
+
+const APP_HOST = "app.haku.cx";
+const ON_APP = (location.hostname === APP_HOST)
+            || /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)
+            || /\.(onion|i2p)$/.test(location.hostname);
+function gotoApp(view){
+  location.href = "https://" + APP_HOST + "/#" + (view === "v-signup" ? "signup" : "login");
+}
+function go(id){
+  if (!ON_APP && (id === "v-login" || id === "v-signup")) return gotoApp(id);
+  document.querySelectorAll(".view").forEach(v => v.classList.remove("on"));
+  $(id).classList.add("on");
+  document.querySelectorAll(".msg").forEach(m => { m.textContent=""; m.classList.remove("err"); });
+  window.scrollTo({top:0});
+}
+document.querySelectorAll("[data-go]").forEach(b => b.onclick = () => go(b.dataset.go));
+function showTab(name){
+  document.querySelectorAll(".view").forEach(v => v.classList.remove("on"));
+  document.getElementById("v-home").classList.add("on");
+  document.querySelectorAll(".nav-tab").forEach(t => t.classList.toggle("active", t.dataset.tab===name));
+  document.querySelectorAll(".tab-pane").forEach(p => p.classList.toggle("on", p.id==="tab-"+name));
+  window.scrollTo({top:0});
+}
+document.querySelectorAll(".nav-tab").forEach(t => t.onclick = () => showTab(t.dataset.tab));
+function say(id, txt, err){ const m=$(id); m.textContent=txt; m.classList.toggle("err", !!err); }
+const okUser = u => /^[a-z0-9._-]{2,32}$/.test(u);
+
+$("su-user").addEventListener("input", e => {
+  const u = e.target.value.trim().toLowerCase();
+  $("su-addr").innerHTML = u ? "your address will be <b>"+u+"@haku.cx</b>" : "";
+});
+
+$("btn-signup").onclick = async () => {
+  if (!cryptoOk()) return;
+  const u  = $("su-user").value.trim().toLowerCase();
+  const p  = $("su-pass").value, p2 = $("su-pass2").value;
+
+  
+  if (!u) return say("su-msg","pick a username first", 1);
+  if (u.length < 2)  return say("su-msg","that username is too short (2 characters minimum)", 1);
+  if (u.length > 32) return say("su-msg","that username is too long (32 characters maximum)", 1);
+  const badChars = [...new Set(u.split("").filter(ch => !/[a-z0-9._-]/.test(ch)))];
+  if (badChars.length) return say("su-msg","a username cannot contain: " + badChars.join(" "), 1);
+  if (/^[._-]|[._-]$/.test(u)) return say("su-msg","a username cannot start or end with . _ or -", 1);
+  if (p.length < 8) return say("su-msg","password must be at least 8 characters", 1);
+  if (p !== p2)     return say("su-msg","passwords do not match", 1);
+
+  $("btn-signup").disabled = true;
+  say("su-msg","checking\u2026");
+  try{
+    say("su-msg","checking you're human\u2026");
+    const pow = await pow_();
+    say("su-msg","generating your keys\u2026");
+    const kp = await genKeypair();
+    const spki  = new Uint8Array(await crypto.subtle.exportKey("spki",  kp.publicKey));
+    const pkcs8 = new Uint8Array(await crypto.subtle.exportKey("pkcs8", kp.privateKey));
+
+    const saltKdf = rand(16), saltAuth = rand(16);
+    const encKey  = await pbkdf2(p, saltKdf);
+    const authSec = await pbkdf2Bits(p + "|auth", saltAuth);
+
+    const payload = {
+      username:u, pub:b64(spki),
+      salt_kdf:b64(saltKdf), salt_auth:b64(saltAuth), auth_secret:b64(authSec),
+      enc_priv: await seal(encKey, pkcs8), ...pow
+    };
+    const res = await api("/api/signup", {method:"POST", body:JSON.stringify(payload)});
+
+    say("su-msg","account created \u2014 signing in\u2026");
+    PRIV = kp.privateKey; TOKEN = res.token; ME = res.address;
+    await sessPut(res.token, encKey);
+    await enterApp();
+  }catch(e){
+    say("su-msg", e.message.includes("taken") ? "that username is already taken"
+      : "signup failed: "+e.message, 1);
+  }
+  $("btn-signup").disabled = false;
+};
+
+async function doLoginWith(u, p){
+  const boot = await api("/api/bootstrap/"+encodeURIComponent(u));
+  const authSec = await pbkdf2Bits(p + "|auth", ub64(boot.salt_auth));
+  const pow = await pow_();
+  const res = await api("/api/login", {method:"POST",
+    body:JSON.stringify({username:u, auth_secret:b64(authSec), ...pow})});
+  const encKey = await pbkdf2(p, ub64(boot.salt_kdf));
+  const pkcs8 = await open(encKey, res.enc_priv);        
+  PRIV = await importPriv(pkcs8);
+  TOKEN = res.token; ME = res.address;
+  await sessPut(res.token, encKey);
+  await enterApp();
+}
+async function doLogin(){
+  if (!cryptoOk()) return;
+  const u = $("li-user").value.trim().toLowerCase();
+  const p = $("li-pass").value;
+  if (!u || !p) return say("li-msg","incorrect username or password", 1);
+  $("btn-login").disabled = true;
+  say("li-msg","checking\u2026");
+  try{
+    say("li-msg","checking you're human\u2026");
+    await doLoginWith(u, p);
+  }
+  catch(e){
+    say("li-msg", "incorrect username or password", 1);
+  }
+  $("btn-login").disabled = false;
+}
+$("btn-login").onclick = doLogin;
+$("li-pass").addEventListener("keydown", e => { if (e.key==="Enter") doLogin(); });
+
+let MAIL = [], CONTACTS = [], STATE = { section:"inbox", search:"", selId:null };
+const FOLDERS = ["inbox","archive","spam"];
+
+function initials(addr){
+  const local = (addr||"").split("@")[0].replace(/[^a-z0-9]/gi,"");
+  return (local[0] || "?").toUpperCase();
+}
+function nameOf(addr){ return (addr||"").split("@")[0] || addr; }
+function dom(addr){
+  const m = /@([a-z0-9.-]+\.[a-z]{2,})/i.exec(addr || "");
+  return m ? m[1].toLowerCase() : "";
+}
+
+const AV_COLORS = ["#c81414","#1f6f4a","#1d4e89","#8a4b12","#6b2d8f",
+                   "#0f6f74","#a3125b","#3f5b1f","#7a1f2b","#2b3a67"];
+function tint( addr ){
+  const s = (addr || "").toLowerCase();
+  let n = 0;
+  for (let i = 0; i < s.length; i++) n = (n * 31 + s.charCodeAt(i)) >>> 0;
+  return AV_COLORS[n % AV_COLORS.length];
+}
+
+function pfpIt(el, addr){
+  el.textContent = initials(addr);
+  el.classList.remove("has-icon");
+  
+  el.style.background = tint(addr);
+  el.style.borderColor = tint(addr);
+  el.style.color = "#fff";
+  const d = dom(addr);
+  if (!d) return;
+  const img = new Image();
+  img.onload = () => {
+    el.textContent = ""; el.appendChild(img); el.classList.add("has-icon");
+    el.style.background = "#fff"; el.style.borderColor = "";
+  };
+  img.onerror = () => {};           
+  img.alt = "";
+  if (d === "haku.cx"){
+    
+    img.src = "/api/avatar/" + encodeURIComponent((addr || "").split("@")[0].toLowerCase());
+  } else {
+    img.src = "/api/favicon?domain=" + encodeURIComponent(d);
+  }
+}
+function fmtTime(sec){
+  const d = new Date(sec*1000), now = new Date();
+  const sameDay = d.toDateString() === now.toDateString();
+  if (sameDay) return d.toLocaleTimeString([], {hour:"2-digit", minute:"2-digit"});
+  const diff = (now - d) / 86400000;
+  if (diff < 7) return d.toLocaleDateString([], {weekday:"short"});
+  const sameYear = d.getFullYear() === now.getFullYear();
+  return d.toLocaleDateString([], sameYear ? {month:"short", day:"numeric"} : {month:"short", day:"numeric", year:"2-digit"});
+}
+
+async function enterApp(){
+  $("landing").style.display = "none";
+  $("mailstage").style.display = "block";
+  $("who").textContent = ME;
+  $("set-addr").textContent = ME;
+  await Promise.all([pullMail(), pullBook()]);
+  pfpDown();
+  goSec("inbox");
+  startAutoRefresh();
+}
+
+let REFRESH_TIMER = null;
+function startAutoRefresh(){
+  if (REFRESH_TIMER) clearInterval(REFRESH_TIMER);
+  REFRESH_TIMER = setInterval(async () => {
+    if (!TOKEN || document.hidden) return;
+    if (!MAIL_FOLDERS.includes(STATE.section)) return;
+    const before = MAIL.length;
+    try{ await pullMail(); }catch{ return; }
+    if (MAIL.length !== before) rows_();
+  }, 8000);
+}
+
+async function whoSent(m){
+  if (!m.sender_wkey || !m.sender_e) return "unknown";
+  try{
+    const raw = await crypto.subtle.decrypt({name:"RSA-OAEP"}, PRIV, ub64(m.sender_wkey));
+    const k = await crypto.subtle.importKey("raw", new Uint8Array(raw), "AES-GCM", false, ["decrypt"]);
+    return td.decode(await open(k, m.sender_e));
+  }catch{ return "unknown"; }
+}
+
+async function whatBox(m){
+  if (!m.to_wkey || !m.to_e) return "";      
+  try{
+    const raw = await crypto.subtle.decrypt({name:"RSA-OAEP"}, PRIV, ub64(m.to_wkey));
+    const k = await crypto.subtle.importKey("raw", new Uint8Array(raw), "AES-GCM", false, ["decrypt"]);
+    return td.decode(await open(k, m.to_e));
+  }catch{ return ""; }
+}
+
+async function pullMail(){
+  let mail = [];
+  try{ mail = await api("/api/mail"); }
+  catch(e){ return location.reload(); }
+  
+  await Promise.all(mail.map(async m => {
+    try{ const {subj} = await openMail(PRIV, m); m._subj = subj; }
+    catch{ m._subj = "[encrypted \u2014 cannot decrypt]"; m._bad = true; }
+    m.from = await whoSent(m);
+    m.to   = await whatBox(m);
+  }));
+  MAIL = mail;
+  recount();
+  if (MAIL_FOLDERS.includes(STATE.section)) rows_();
+}
+async function myPub(){
+  if (!MYPUB){
+    const mp = await api("/api/pubkey/"+encodeURIComponent(ME.split("@")[0]));
+    MYPUB = await importPub(mp.pub);
+  }
+  return MYPUB;
+}
+
+async function pullBook(){
+  let raw = [];
+  try{ raw = await api("/api/contacts"); }catch{ raw = []; }
+  const out = [];
+  for (const c of raw){
+    try{
+      const {subj, body} = await openMail(PRIV, {wkey:c.wkey, subj:c.addr, body:c.name});
+      out.push({id:c.id, address:subj, name:body});
+    }catch{  }
+  }
+  out.sort((a,b)=> (a.name||a.address).localeCompare(b.name||b.address));
+  CONTACTS = out;
+  if (STATE.section === "contacts") bookRows();
+}
+function recount(){
+  const u = f => MAIL.filter(m => m.folder===f && !m.seen).length;
+  const set = (id,n)=>{ $(id).textContent = n ? String(n) : ""; };
+  set("count-inbox", u("inbox"));
+  set("count-archive", MAIL.filter(m=>m.folder==="archive").length && u("archive"));
+  set("count-spam", u("spam"));
+}
+
+const MAIL_FOLDERS = ["inbox","sent","archive","spam","trash"];
+const TITLES = {inbox:"mail", sent:"sent", archive:"archive", spam:"spam", trash:"trash", contacts:"contacts", settings:"settings"};
+if ($("rd-back")) $("rd-back").onclick = shutRdr;
+document.querySelectorAll(".pane-menu").forEach(b => b.onclick = openDrawer);
+
+function openDrawer(){ document.body.classList.add("drawer"); }
+function closeDrawer(){ document.body.classList.remove("drawer"); }
+if ($("menu-btn"))    $("menu-btn").onclick = () => document.body.classList.toggle("drawer");
+if ($("drawer-back")) $("drawer-back").onclick = closeDrawer;
+document.addEventListener("keydown", e => { if (e.key === "Escape") closeDrawer(); });
+
+function goSec(sec){
+  if (MAIL_FOLDERS.includes(sec) || sec === "contacts") STATE.lastList = sec;
+  STATE.section = sec; STATE.search = ""; $("search").value = "";
+  document.querySelectorAll(".rail-item").forEach(b => b.classList.toggle("active", b.dataset.nav===sec));
+  $("list-title").textContent = TITLES[sec] || sec;
+  const total = MAIL_FOLDERS.includes(sec) ? MAIL.filter(m=>m.folder===sec).length
+              : sec==="contacts" ? CONTACTS.length : 0;
+  $("list-count").textContent = (sec==="settings") ? "" : String(total);
+
+  const isMail = MAIL_FOLDERS.includes(sec);
+  $("listpane").style.display = (sec==="settings") ? "none" : "flex";
+  $("maillist").style.display    = isMail ? "block" : "none";
+  $("contactlist").style.display = (sec==="contacts") ? "block" : "none";
+  $("btn-add-contact-open").style.display = (sec==="contacts") ? "block" : "none";
+  $("search").placeholder = (sec==="contacts") ? "search contacts" : "search mail";
+
+  if (sec==="settings"){ pane("v-settings"); openSettings(); }
+  else {
+    pane("v-blank");
+    $("blank-line").textContent = isMail ? "Select a message to read it." : "Select a contact, or add a new one.";
+    if ($("blank-ic")) $("blank-ic").src = isMail ? "ic-mail-blank.png" : "ic-user-blank.png";
+  }
+
+  if (isMail) rows_();
+  else if (sec==="contacts") bookRows();
+  STATE.selId = null;
+}
+document.querySelectorAll(".rail-item").forEach(b => b.onclick = () => { goSec(b.dataset.nav); closeDrawer(); });
+
+function pane(id){
+  document.querySelectorAll(".viewpane .vp").forEach(v => v.classList.remove("on"));
+  $(id).classList.add("on");
+  if (id !== "v-reader") document.body.classList.remove("reading");
+  
+  document.body.classList.toggle("blank-pane", id === "v-blank");
+  document.body.classList.toggle("pane-open", id !== "v-blank" && id !== "v-reader");
+}
+function shutRdr(){ document.body.classList.remove("reading"); STATE.selId = null; pane("v-blank"); rows_(); window.scrollTo({top:0}); }
+
+function rows_(){
+  const wrap = $("maillist"); wrap.innerHTML = "";
+  const q = STATE.search.trim().toLowerCase();
+  let rows = MAIL.filter(m => m.folder === STATE.section);
+  if (q) rows = rows.filter(m => (m.from||"").toLowerCase().includes(q) || (m._subj||"").toLowerCase().includes(q));
+
+  if (!rows.length){
+    $("list-empty").style.display = "block";
+    $("list-empty").textContent = q ? "No messages match your search."
+      : STATE.section==="inbox" ? "Your inbox is empty. New mail will show up here."
+      : STATE.section==="sent" ? "You haven't sent any mail yet."
+      : STATE.section==="archive" ? "Nothing archived yet."
+      : STATE.section==="trash" ? "Trash is empty."
+      : "No spam. Nice.";
+    return;
+  }
+  $("list-empty").style.display = "none";
+
+  for (const m of rows){
+    const row = document.createElement("div");
+    row.className = "mrow" + (m.seen ? "" : " unread") + (m.id===STATE.selId ? " sel" : "");
+    row.innerHTML =
+      '<div class="avatar"></div>'+
+      '<div class="mrow-main">'+
+        '<div class="mrow-top">'+
+          '<span class="mrow-from"></span>'+
+          '<span class="dot"></span>'+
+          '<span class="mrow-time"></span>'+
+        '</div>'+
+        '<div class="mrow-subj"></div>'+
+      '</div>';
+    pfpIt(row.querySelector(".avatar"), m.from);
+    row.querySelector(".mrow-from").textContent = nameOf(m.from);
+    row.querySelector(".mrow-time").textContent = fmtTime(m.received);
+    const subjEl = row.querySelector(".mrow-subj");
+    subjEl.textContent = m._subj || "(no subject)";
+    row.onclick = () => openMessage(m);
+    wrap.appendChild(row);
+  }
+}
+
+async function openMessage(m){
+  STATE.selId = m.id;
+  document.querySelectorAll(".mrow").forEach(r=>r.classList.remove("sel"));
+  rows_();
+  pane("v-reader");
+  document.body.classList.add("reading");
+  window.scrollTo({top:0});
+  const sent = m.folder==="sent";
+  $("rd-subject").textContent = "\u2026";
+  pfpIt($("rd-avatar"), sent ? ME : m.from);
+  $("rd-from").textContent = sent ? ME : m.from;
+  $("rd-to").textContent = sent ? ("to " + m.from) : ("to " + (m.to || ME));
+  $("rd-time").textContent = new Date(m.received*1000).toLocaleString([], {dateStyle:"medium", timeStyle:"short"});
+  $("rd-body").textContent = "";
+  try{
+    const {subj, body} = await openMail(PRIV, m);
+    $("rd-subject").textContent = subj || "(no subject)";
+    $("rd-body").textContent = body;
+  }catch{
+    $("rd-subject").textContent = "(no subject)";
+    $("rd-body").textContent = "This message could not be decrypted with your key.";
+  }
+  
+  const inTrash = m.folder==="trash";
+  const show = (id,on)=>{ $(id).style.display = on ? "inline-block" : "none"; };
+  show("rd-reply",  !sent && !inTrash);
+  show("rd-forward", !inTrash);
+  show("rd-inbox",  m.folder!=="inbox");                 
+  $("rd-inbox").textContent = inTrash ? "restore" : "move to inbox";
+  show("rd-archive", !inTrash && m.folder!=="archive" && !sent);
+  show("rd-spam",    !inTrash && !sent && m.folder!=="spam");
+  $("rd-spam").textContent = "mark spam";
+  show("rd-trash",  !inTrash);                           
+  show("rd-block",  !sent);                              
+  show("rd-delete", inTrash);                            
+
+  $("rd-reply").onclick   = () => compose_(nameOf(m.from));
+  $("rd-forward").onclick = () => {
+    const subj = $("rd-subject").textContent || "";
+    const body = $("rd-body").textContent || "";
+    const fwdSubj = /^fwd:/i.test(subj) ? subj : "Fwd: " + subj;
+    const quoted = "\n\n---------- Forwarded message ----------\n"
+                 + "From: " + nameOf(m.from) + "\n\n" + body;
+    compose_("", fwdSubj, quoted);
+  };
+  $("rd-inbox").onclick   = () => mvMsg(m, m.folder === "trash" ? "restore" : "inbox");
+  $("rd-archive").onclick = () => mvMsg(m, "archive");
+  $("rd-spam").onclick    = () => mvMsg(m, "spam");
+  $("rd-trash").onclick   = () => mvMsg(m, "trash");
+  $("rd-delete").onclick  = () => deleteForever(m);
+  $("rd-block").textContent = "block sender";
+  $("rd-block").onclick   = () => blockSender(m, $("rd-block"));
+
+  if (!m.seen){ m.seen = true; recount(); api("/api/mail/"+m.id+"/seen",{method:"POST"}).catch(()=>{}); }
+}
+
+let blockArmed = false, blockTimer = null;
+async function blockSender(m, btn){
+  if (!blockArmed){
+    blockArmed = true;
+    btn.textContent = "click again to block";
+    blockTimer = setTimeout(()=>{ blockArmed=false; btn.textContent="block sender"; }, 5000);
+    return;
+  }
+  clearTimeout(blockTimer); blockArmed = false;
+  btn.disabled = true;
+  try{
+    await api("/api/block", {method:"POST", body:JSON.stringify({sender: m.from})});
+    await pullMail();
+    STATE.selId = null;
+    pane("v-blank");
+    $("blank-line").textContent = "Sender blocked. Their mail is deleted on arrival.";
+    rows_();
+  }catch(e){ btn.textContent = "block sender"; }
+  btn.disabled = false;
+}
+
+async function deleteForever(m){
+  try{ await api("/api/mail/"+m.id, {method:"DELETE"}); }catch(e){ return; }
+  MAIL = MAIL.filter(x => x.id !== m.id);
+  STATE.selId = null;
+  pane("v-blank"); $("blank-line").textContent = "Deleted permanently.";
+  rows_();
+}
+
+async function mvMsg(m, folder){
+  let res;
+  try{ res = await api("/api/mail/"+m.id+"/move", {method:"POST", body:JSON.stringify({folder})}); }
+  catch(e){ return; }
+  
+  folder = (res && res.folder) || folder;
+  m.folder = folder;
+  recount();
+  STATE.selId = null;
+  pane("v-blank");
+  $("blank-line").textContent = "Moved to " + folder + ".";
+  rows_();
+}
+
+$("search").addEventListener("input", e => {
+  STATE.search = e.target.value;
+  if (STATE.section === "contacts") bookRows(); else rows_();
+});
+
+function compose_(to, subj, body){
+  pane("v-compose");
+  say("c-msg","");
+  if (to !== undefined){ $("c-to").value = to; }
+  if (subj !== undefined){ $("c-subj").value = subj; }
+  if (body !== undefined){ $("c-body").value = body; }
+  setTimeout(()=> (to ? $("c-subj") : $("c-to")).focus(), 30);
+}
+$("btn-compose").onclick = () => { closeDrawer(); compose_(); $("c-to").value=""; $("c-subj").value=""; $("c-body").value=""; };
+$("btn-cancel").onclick  = () => goSec(STATE.section==="settings"||STATE.section==="contacts" ? "inbox" : STATE.section);
+
+$("btn-send").onclick = async () => {
+  const raw = $("c-to").value.trim();
+  const subject = $("c-subj").value, body = $("c-body").value;
+  if (!body.trim()) return say("c-msg","Write a message first.", 1);
+
+  const hasAt = raw.includes("@");
+  const domain = hasAt ? raw.split("@")[1].toLowerCase() : "haku.cx";
+  const isExternal = hasAt && domain !== "haku.cx";
+
+  if (isExternal){
+    if (!/^[^@\s]+@[a-z0-9.-]+\.[a-z]{2,}$/i.test(raw))
+      return say("c-msg","Enter a valid email address.", 1);
+    $("btn-send").disabled = true; say("c-msg","sending\u2026");
+    try{
+      const res = await api("/api/send_external", {method:"POST", body:JSON.stringify({to: raw, subject, body})});
+
+      
+      let line = "Sent to " + raw;
+      if (res && res.sent_copy === false) line += " (the copy in Sent could not be saved)";
+      if (res && res.notice) line += " \u2014 " + res.notice;
+      say("c-msg", line);
+      $("c-to").value=""; $("c-subj").value=""; $("c-body").value="";
+      await pullMail();
+      setTimeout(()=>{ goSec("inbox"); }, 800);
+    }catch(e){
+      say("c-msg","Could not send: "+e.message, 1);
+    }
+    $("btn-send").disabled = false;
+    return;
+  }
+
+  let to = raw.toLowerCase().replace(/@haku\.cx$/,"");
+  if (!okUser(to)) return say("c-msg","Enter a valid recipient username.", 1);
+  $("btn-send").disabled = true; say("c-msg","encrypting\u2026");
+  try{
+    const pk = await api("/api/pubkey/"+encodeURIComponent(to));
+    const pubKey = await importPub(pk.pub);
+    const sealed = await sealMail(pubKey, subject || "(no subject)", body);
+    
+    if (!MYPUB){ const mp = await api("/api/pubkey/"+encodeURIComponent(ME.split("@")[0])); MYPUB = await importPub(mp.pub); }
+    const selfSealed = await sealMail(MYPUB, subject || "(no subject)", body);
+    await api("/api/send", {method:"POST", body:JSON.stringify({to, ...sealed,
+      self_wkey:selfSealed.wkey, self_subj:selfSealed.subj, self_body:selfSealed.body})});
+    say("c-msg","Sent to "+to+"@haku.cx");
+    $("c-to").value=""; $("c-subj").value=""; $("c-body").value="";
+    await pullMail();
+    setTimeout(()=>{ goSec("inbox"); }, 750);
+  }catch(e){
+    say("c-msg", e.message.includes("not found") ? "No such user on this server." : "Could not send: "+e.message, 1);
+  }
+  $("btn-send").disabled = false;
+};
+
+function bookRows(){
+  const wrap = $("contactlist"); wrap.innerHTML = "";
+  const q = STATE.search.trim().toLowerCase();
+  let rows = CONTACTS;
+  if (q) rows = rows.filter(c => (c.name||"").toLowerCase().includes(q) || (c.address||"").toLowerCase().includes(q));
+  if (!rows.length){
+    $("list-empty").style.display="block";
+    $("list-empty").textContent = q ? "No contacts match your search." : "No contacts yet. Add someone with \u201c+ new contact\u201d.";
+    return;
+  }
+  $("list-empty").style.display="none";
+  for (const c of rows){
+    const row = document.createElement("div");
+    row.className = "mrow" + (c.id===STATE.selId ? " sel":"");
+    row.innerHTML = '<div class="avatar"></div>'+
+      '<div class="mrow-main"><div class="mrow-top"><span class="mrow-from"></span></div><div class="mrow-subj"></div></div>';
+    pfpIt(row.querySelector(".avatar"), c.address);
+    row.querySelector(".mrow-from").textContent = c.name || nameOf(c.address);
+    row.querySelector(".mrow-subj").textContent = c.address;
+    row.onclick = () => openContact(c);
+    wrap.appendChild(row);
+  }
+}
+function openContact(c){
+  STATE.selId = c.id; bookRows();
+  pane("v-contacts");
+  $("contact-head").textContent = "contact";
+  $("contact-name").value = c.name || "";
+  $("contact-addr").value = c.address;
+  $("btn-contact-message").style.display = "inline-block";
+  $("btn-contact-delete").style.display = "inline-block";
+  say("contact-msg","");
+  $("btn-contact-message").onclick = () => compose_(nameOf(c.address));
+  $("btn-contact-delete").onclick = async () => {
+    try{
+      await api("/api/contacts/"+c.id, {method:"DELETE"});
+    }catch(err){
+
+      
+      say("contact-msg", "could not delete that contact: " + err.message, 1);
+      return;
+    }
+    await pullBook(); goSec("contacts");
+  };
+}
+$("btn-add-contact-open").onclick = () => {
+  STATE.selId = null; bookRows();
+  pane("v-contacts");
+  $("contact-head").textContent = "new contact";
+  $("contact-name").value = ""; $("contact-addr").value = "";
+  $("btn-contact-message").style.display = "none";
+  $("btn-contact-delete").style.display = "none";
+  say("contact-msg","");
+  setTimeout(()=> $("contact-name").focus(), 30);
+};
+$("btn-save-contact").onclick = async () => {
+  const address = $("contact-addr").value.trim().toLowerCase();
+  const name = $("contact-name").value.trim();
+  if (!address || !address.includes("@")) return say("contact-msg","Enter a valid email address.", 1);
+  $("btn-save-contact").disabled = true;
+  try{
+    const pub = await myPub();
+    const sealed = await sealMail(pub, address, name);   
+    await api("/api/contacts", {method:"POST",
+      body:JSON.stringify({wkey:sealed.wkey, addr:sealed.subj, name:sealed.body})});
+    await pullBook();
+    say("contact-msg","Saved.");
+    setTimeout(()=> goSec("contacts"), 500);
+  }catch(e){ say("contact-msg", e.message || "Could not save.", 1); }
+  $("btn-save-contact").disabled = false;
+};
+
+let ME_INFO = null, POLL = null;
+function fmtBytes(n){
+  if (n >= 1024*1024*1024) return (n/(1024*1024*1024)).toFixed(n % (1024*1024*1024) ? 1 : 0)+" gb";
+  if (n >= 1024*1024)      return Math.round(n/(1024*1024))+" mb";
+  if (n >= 1024)           return Math.round(n/1024)+" kb";
+  return n+" b";
+}
+async function openSettings(){
+  $("pu-plan").textContent = "\u2026";
+  try{
+    ME_INFO = await api("/api/me");
+    $("pu-plan").textContent = ME_INFO.plan;
+    $("pu-storage").textContent = fmtBytes(ME_INFO.storage_used)+" / "+fmtBytes(ME_INFO.storage_limit);
+    const sl = ME_INFO.send_limit;
+    $("pu-send").textContent = sl===null ? "unlimited" : (ME_INFO.sends_today+" / "+sl+" today");
+    const paid = ME_INFO.plan === "paid";
+    $("upgrade-box").style.display = paid ? "none" : "block";
+    if (!paid){
+      const canPay = ME_INFO.payments_enabled || ME_INFO.dev;
+      $("btn-upgrade").style.display = canPay ? "inline-block" : "none";
+      $("upgrade-note").textContent = canPay ? ""
+        : "Bitcoin payments aren't configured on this server yet.";
+    }
+  }catch{ $("pu-plan").textContent = "could not load"; }
+  loadBlocked();
+  aliasRows();
+}
+
+async function loadBlocked(){
+  const el = $("blocked-list"); el.innerHTML = "";
+  let list = [];
+  try{
+    list = await api("/api/blocked");
+  }catch(err){
+
+    el.innerHTML = "";
+    const p = document.createElement("p");
+    p.className = "set-note";
+    p.textContent = "could not load the blocked list (" + err.message + ")";
+    el.appendChild(p);
+    return;
+  }
+  if (!list.length){ el.innerHTML = '<p class="set-note">You have not blocked anyone.</p>'; return; }
+  for (const b of list){
+    let addr = "unknown";
+    try{
+      addr = await whoSent({sender_wkey:b.wkey, sender_e:b.sender_e});
+    }catch(err){
+
+      
+      addr = "(cannot decrypt - blocked under an older key)";
+    }
+    const row = document.createElement("div");
+    row.className = "set-row";
+    row.innerHTML = '<span class="set-v"></span><button class="rd-btn danger">unblock</button>';
+    row.querySelector(".set-v").textContent = addr;
+    row.querySelector("button").onclick = async () => {
+      try{
+        await api("/api/unblock", {method:"POST", body:JSON.stringify({sender:b.h})});
+        loadBlocked();
+      }catch(err){
+        say("pfp-msg", "could not unblock: " + err.message, 1);
+      }
+    };
+    el.appendChild(row);
+  }
+}
+
+async function aliasRows(){
+  try{
+    const r = await api("/api/aliases");
+    $("alias-max").textContent = r.max;
+    const paid = r.plan === "paid";
+    $("alias-area").style.display   = paid ? "block" : "none";
+    $("alias-locked").style.display = paid ? "none"  : "inline";
+    const list = $("alias-list");
+    list.innerHTML = "";
+    if (!paid) return;
+    if (!r.aliases.length){
+      const p = document.createElement("p");
+      p.className = "set-note";
+      p.textContent = "No aliases yet.";
+      list.appendChild(p);
+    }
+    r.aliases.forEach(a => {
+      const row = document.createElement("div");
+      row.className = "set-row";
+      row.innerHTML = '<span class="set-v"></span><button class="rd-btn danger">delete</button>';
+      row.querySelector(".set-v").textContent = a + "@haku.cx";
+      row.querySelector("button").onclick = async () => {
+        try{ await api("/api/aliases/"+encodeURIComponent(a), {method:"DELETE"}); aliasRows(); }
+        catch(e){ say("alias-msg", e.message, 1); }
+      };
+      list.appendChild(row);
+    });
+    if (r.aliases.length >= r.max) say("alias-msg","You have used all "+r.max+" aliases.");
+  }catch(e){  }
+}
+if ($("btn-alias-add")) $("btn-alias-add").onclick = async () => {
+  const a = ($("alias-input").value || "").trim().toLowerCase();
+  if (!a) return say("alias-msg","type an address first", 1);
+  say("alias-msg","adding\u2026");
+  try{
+    await api("/api/aliases", {method:"POST", body:JSON.stringify({alias:a})});
+    $("alias-input").value = "";
+    say("alias-msg","");
+    aliasRows();
+  }catch(e){ say("alias-msg", e.message, 1); }
+};
+if ($("alias-input")) $("alias-input").addEventListener("keydown", e => {
+  if (e.key === "Enter") $("btn-alias-add").click();
+});
+
+function pfpShow(dataUrl){
+  const img = $("pfp-img"), ini = $("pfp-initial");
+  if (dataUrl){
+    img.src = dataUrl; img.style.display = "block"; ini.style.display = "none";
+  } else {
+    img.removeAttribute("src"); img.style.display = "none";
+    ini.style.display = "block"; ini.textContent = (ME || "?").slice(0,1);
+  }
+}
+
+function shrink(file){
+  return new Promise((resolve, reject) => {
+    const fr = new FileReader();
+    fr.onerror = () => reject(new Error("could not read that file"));
+    fr.onload = () => {
+      const im = new Image();
+      im.onerror = () => reject(new Error("that file is not an image"));
+      im.onload = () => {
+        const S = 256, c = document.createElement("canvas");
+        c.width = S; c.height = S;
+        const g = c.getContext("2d");
+        const side = Math.min(im.width, im.height);
+        g.drawImage(im, (im.width-side)/2, (im.height-side)/2, side, side, 0, 0, S, S);
+        resolve(c.toDataURL("image/jpeg", 0.85));
+      };
+      im.src = fr.result;
+    };
+    fr.readAsDataURL(file);
+  });
+}
+
+async function pfpDown(){
+  try{
+    const r = await api("/api/avatar/me");
+    if (r.mode === "none"){ pfpShow(null); return; }
+    if (r.mode === "public"){
+      pfpShow("data:" + (r.mime||"image/jpeg") + ";base64," + r.data_b64);
+    } else {
+      const bytes = await popMine(r.wkey, r.blob);   
+      pfpShow("data:" + (r.mime||"image/jpeg") + ";base64," + bytes);
+    }
+  }catch(e){ pfpShow(null); }
+}
+
+async function pfpUp(dataUrl){
+  const mime = (dataUrl.match(/^data:([^;]+);/) || [])[1] || "image/jpeg";
+  const b64  = dataUrl.split(",")[1];
+  await api("/api/avatar", {method:"POST",
+    body:JSON.stringify({mode:"public", mime, data_b64:b64})});
+}
+
+if ($("btn-pfp-pick")) $("btn-pfp-pick").onclick = () => $("pfp-file").click();
+if ($("pfp-circle"))   $("pfp-circle").onclick   = () => $("pfp-file").click();
+if ($("pfp-file")) $("pfp-file").onchange = async e => {
+  const f = e.target.files && e.target.files[0];
+  if (!f) return;
+  say("pfp-msg", "saving\u2026");
+  try{
+    const small = await shrink(f);
+    await pfpUp(small);
+    pfpShow(small);
+    say("pfp-msg", "");
+  }catch(err){ say("pfp-msg", "could not save that picture: " + err.message, 1); }
+  e.target.value = "";
+};
+if ($("btn-pfp-clear")) $("btn-pfp-clear").onclick = async () => {
+
+  const img = $("pfp-img");
+  if (!img || img.style.display === "none" || !img.getAttribute("src")) return;
+  try{ await api("/api/avatar", {method:"DELETE"}); pfpShow(null); say("pfp-msg",""); }
+  catch(e){ say("pfp-msg","could not remove it: "+e.message, 1); }
+};
+
+let clearArmed = false, clearTimer = null;
+$("btn-clear-mail").onclick = async () => {
+  const btn = $("btn-clear-mail");
+  if (!clearArmed){
+    clearArmed = true;
+    btn.textContent = "Click again to delete all emails";
+    say("clear-msg","This erases every message in your account.", 1);
+    clearTimer = setTimeout(()=>{ clearArmed=false; btn.textContent="Delete all emails"; say("clear-msg",""); }, 5000);
+    return;
+  }
+  clearTimeout(clearTimer); clearArmed = false;
+  btn.disabled = true; say("clear-msg","deleting\u2026");
+  try{
+    await api("/api/mail/clear", {method:"POST"});
+    await pullMail();
+    say("clear-msg","All emails deleted.");
+    openSettings();
+  }catch(e){ say("clear-msg","Could not delete: "+e.message, 1); }
+  btn.textContent = "Delete all emails"; btn.disabled = false;
+};
+$("btn-upgrade").onclick = async () => {
+  $("btn-upgrade").disabled = true; $("upgrade-note").textContent = "creating payment\u2026";
+  try{
+    const pay = await api("/api/upgrade/create", {method:"POST"});
+    $("pay-amount").textContent = pay.amount_btc + " BTC  ($" + pay.amount_usd + ")";
+    $("pay-address").textContent = pay.address;
+    if (pay.qr){ $("pay-qr").src = pay.qr; $("pay-qr").style.display="block"; } else { $("pay-qr").style.display="none"; }
+    $("pay-status").textContent = "waiting for payment\u2026"; $("pay-status").classList.remove("err");
+    $("pay").classList.add("on"); $("pay").style.display="block"; $("upgrade-note").textContent = "";
+    $("pay-sim").style.display = pay.dev ? "inline-block" : "none";
+    $("pay-sim").onclick = async () => { try{ await api("/api/dev/mark-paid?token="+encodeURIComponent(pay.token), {method:"POST"}); }catch{} };
+    if (POLL) clearInterval(POLL);
+    POLL = setInterval(async () => {
+      try{
+        const s = await api("/api/upgrade/status?token="+encodeURIComponent(pay.token));
+        if (s.status === "paid"){
+          clearInterval(POLL); POLL=null;
+          $("pay-status").textContent = "Payment received \u2014 you're on the paid plan.";
+          await openSettings();
+          setTimeout(()=> { $("pay").style.display="none"; }, 1500);
+        }
+      }catch{}
+    }, 5000);
+  }catch(e){ $("btn-upgrade").disabled = false; $("upgrade-note").textContent = e.message; }
+};
+$("pay-cancel").onclick = () => { if (POLL){clearInterval(POLL); POLL=null;} $("pay").style.display="none"; $("btn-upgrade").disabled=false; };
+
+$("btn-logout").onclick = async () => {
+
+  sessKill();
+  try{
+    await api("/api/logout", {method:"POST"});
+  }catch(err){
+    
+  }
+  location.reload();
+};
+
+let delArmed = false, delTimer = null;
+$("btn-delete-account").onclick = async () => {
+  const btn = $("btn-delete-account");
+  if (!delArmed){
+    delArmed = true;
+    btn.textContent = "Click again to permanently delete";
+    say("del-msg","This erases everything and cannot be undone.", 1);
+    delTimer = setTimeout(() => { delArmed = false; btn.textContent = "Delete account"; say("del-msg",""); }, 5000);
+    return;
+  }
+  clearTimeout(delTimer); delArmed = false;
+  btn.disabled = true; say("del-msg","deleting\u2026");
+  try{
+    await api("/api/account/delete", {method:"POST"});
+    sessKill();
+    location.reload();
+  }catch(e){ btn.disabled = false; btn.textContent = "Delete account"; say("del-msg","Could not delete: "+e.message, 1); }
+};
+if (ON_APP){
+  
+  const h = (location.hash || "").replace("#","");
+  if (h === "signup") go("v-signup");
+  else if (h === "login") go("v-login");
+  sessBack();
+}
+
+</script>
+
+</body>
+</html>
